@@ -37,7 +37,7 @@ const renderHeroLlaves = () => `
       <div class="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/40 to-transparent sm:bg-gradient-to-r sm:from-ink/80 sm:via-ink/35" aria-hidden="true"></div>
       <div class="container-x relative flex h-full items-end pb-[120px] sm:items-center sm:pb-[70px] sm:pl-20 lg:pl-[110px]">
         <div class="max-w-[540px] text-white">
-          <p class="text-[32px] font-bold leading-[1.08] sm:text-[44px] lg:text-[56px]">Del “me encanta” al “es mío”.</p>
+          <p class="text-[32px] font-bold leading-[1.08] sm:text-[44px] lg:text-[52px]">Del “me encanta”<br /> al “es mío”.</p>
           <p class="mt-3 text-[17px] text-white/90 sm:mt-4 sm:text-[20px]">Hablá directo con la agencia por WhatsApp, sin vueltas.</p>
         </div>
       </div>`;
