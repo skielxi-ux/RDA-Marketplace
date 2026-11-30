@@ -32,6 +32,16 @@ const renderHeroRecuerdos = () => `
         </div>
       </div>`;
 
+/** Texto de la tercera foto: claro sobre un oscurecido (izquierda en tablet/computadora, abajo en celular). */
+const renderHeroLlaves = () => `
+      <div class="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/40 to-transparent sm:bg-gradient-to-r sm:from-ink/80 sm:via-ink/35" aria-hidden="true"></div>
+      <div class="container-x relative flex h-full items-end pb-[120px] sm:items-center sm:pb-[70px] sm:pl-20 lg:pl-[110px]">
+        <div class="max-w-[540px] text-white">
+          <p class="text-[32px] font-bold leading-[1.08] sm:text-[44px] lg:text-[56px]">Del “me encanta” al “es mío”.</p>
+          <p class="mt-3 text-[17px] text-white/90 sm:mt-4 sm:text-[20px]">Hablá directo con la agencia por WhatsApp, sin vueltas.</p>
+        </div>
+      </div>`;
+
 export const renderHeroSlides = () =>
   heroSlides
     .map((s, i) => `
@@ -41,7 +51,7 @@ export const renderHeroSlides = () =>
         srcset="${esc(HERO_WIDTHS.map((w) => `${heroSrc(s.file, w)} ${w}w`).join(', '))}"
         sizes="100vw" width="1600" height="900" alt="${esc(s.alt)}"
         ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" />
-      ${s.intro ? renderHeroIntro() : s.recuerdos ? renderHeroRecuerdos() : '<div class="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink/35 to-transparent" aria-hidden="true"></div>'}
+      ${s.intro ? renderHeroIntro() : s.recuerdos ? renderHeroRecuerdos() : s.llaves ? renderHeroLlaves() : '<div class="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink/35 to-transparent" aria-hidden="true"></div>'}
     </div>`)
     .join('');
 
