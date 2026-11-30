@@ -14,6 +14,8 @@ export const srcset = (id, ratio, widths, extra = '') =>
 export const heroSlides = [
   // Primera foto: presentación del sitio con texto (el título es el h1 de la página)
   { file: 'familia', pos: '64% 40%', alt: 'Familia con su bebé sentada en el baúl de una camioneta en un concesionario', intro: true },
+  // Segunda: mensaje emocional en letras oscuras sobre el cielo
+  { file: 'familia-campo', pos: '66% 30%', alt: 'Familia con dos chicos caminando de la mano por un campo verde junto a su camioneta blanca', recuerdos: true },
   { file: 'byd-dolphin-mini', pos: '62% 55%', alt: 'BYD Dolphin Mini amarillo en una calle de edificios de colores' },
   { file: 'mg3', pos: '45% 55%', alt: 'MG3 azul frente a una estructura naranja con el cielo de fondo' },
   { file: 'concesionario', pos: '48% 50%', alt: 'Pareja sonriente revisando el baúl de un auto en un concesionario' },

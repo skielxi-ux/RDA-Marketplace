@@ -21,6 +21,17 @@ const renderHeroIntro = () => `
         </div>
       </div>`;
 
+/** Texto de la segunda foto: oscuro, directo sobre el cielo (arriba a la izquierda). */
+const renderHeroRecuerdos = () => `
+      <div class="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/55 to-transparent" aria-hidden="true"></div>
+      <div class="container-x relative pt-6 sm:pt-12 sm:pl-20 lg:pt-14 lg:pl-[110px]">
+        <div class="max-w-[620px] text-ink">
+          <p class="text-[27px] font-bold leading-[1.1] sm:text-[40px] lg:text-[50px]">Los mejores recuerdos empiezan con una buena decisión.</p>
+          <p class="mt-2 text-[16px] text-ink/80 sm:mt-3 sm:text-[20px]">Encontrá tu próximo auto en Red de Autos.</p>
+          <a href="./autos.html" class="btn-primary mt-5 hidden h-[48px] !px-6 sm:inline-flex">Ver autos <i data-icon="arrow-right" class="h-4 w-4"></i></a>
+        </div>
+      </div>`;
+
 export const renderHeroSlides = () =>
   heroSlides
     .map((s, i) => `
@@ -30,7 +41,7 @@ export const renderHeroSlides = () =>
         srcset="${esc(HERO_WIDTHS.map((w) => `${heroSrc(s.file, w)} ${w}w`).join(', '))}"
         sizes="100vw" width="1600" height="900" alt="${esc(s.alt)}"
         ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" />
-      ${s.intro ? renderHeroIntro() : '<div class="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink/35 to-transparent" aria-hidden="true"></div>'}
+      ${s.intro ? renderHeroIntro() : s.recuerdos ? renderHeroRecuerdos() : '<div class="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink/35 to-transparent" aria-hidden="true"></div>'}
     </div>`)
     .join('');
 
