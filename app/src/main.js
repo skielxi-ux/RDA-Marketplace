@@ -26,3 +26,11 @@ initCounters();
 initAuth();
 initSelects();
 initFeria();
+
+// Explorá por Agencia: las que todavía no tienen cuenta muestran "Próximamente" al tocarlas
+document.querySelectorAll('[data-ag-prox]').forEach((b) => b.addEventListener('click', () => {
+  const abierto = b.getAttribute('aria-expanded') === 'true';
+  b.setAttribute('aria-expanded', String(!abierto));
+  b.querySelector('[data-ag-prox-txt]').classList.toggle('hidden', abierto);
+  b.querySelector('[data-ag-prox-txt]').classList.toggle('flex', !abierto);
+}));

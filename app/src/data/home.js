@@ -90,3 +90,10 @@ export const footer = {
   ],
   legal: [['Términos y condiciones', './terminos.html'], ['Privacidad', './privacidad.html']],
 };
+
+// Explorá por Agencia y Concesionarias: lista elegida a mano (logos en img/agencias/<logo>-negro|color.webp).
+// cuenta = id de la agencia en Red de Autos (abre su página); sin cuenta se muestra "Próximamente".
+export const agenciasDestacadas = [
+  { nombre: 'Motorshow', logo: 'motorshow', cuenta: '55d29b7d-0c20-41b5-b248-ed58446e7e39' },
+  { nombre: 'Leroy Motors', logo: 'leroy-motors', cuenta: null },
+];

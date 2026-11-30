@@ -2,7 +2,7 @@
 import { esc } from '../lib/html.js';
 import { icon } from '../lib/icons.js';
 import { SITE } from '../data/site.js';
-import { forDealers, forIndependents, fotoEstudio, sellPrivate, stats, testimonials, brands, footer } from '../data/home.js';
+import { forDealers, forIndependents, fotoEstudio, sellPrivate, stats, testimonials, brands, footer, agenciasDestacadas } from '../data/home.js';
 import { logoSvg } from './logo.js';
 import { brandLogoSvg } from './brandLogos.js';
 
@@ -211,6 +211,50 @@ export const renderBrands = () => `
                 <span class="text-[14px] text-ink/70" data-conteo-marca="${esc(b.name)}">Ver autos</span>
               </a>
             </li>`).join('')}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>`;
+
+/** Logo en negro que pasa a color al pasar el mouse (o al enfocar con el teclado). */
+const logoAgencia = (a) => `
+  <span class="relative block h-full w-full">
+    <img src="./img/agencias/${esc(a.logo)}-negro.webp" alt="" width="480" height="300" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-contain transition-opacity duration-300 group-hover:opacity-0 group-focus-visible:opacity-0" />
+    <img src="./img/agencias/${esc(a.logo)}-color.webp" alt="" width="480" height="300" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-contain opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100" />
+  </span>`;
+const tarjetaAg = 'group relative flex h-[120px] w-full items-center justify-center overflow-hidden rounded-2xl border border-line bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-[0_10px_30px_rgba(5,11,32,0.07)] active:translate-y-0 active:scale-[0.98] sm:h-[140px]';
+
+export const renderAgenciasDestacadas = () => `
+  <section aria-labelledby="agencias-dest-title" class="pt-6 md:pt-8">
+    <div class="container-x">
+      <div class="relative">
+        <div class="absolute inset-y-0 left-1/2 w-full max-w-[1160px] -translate-x-1/2 rounded-2xl bg-soft" aria-hidden="true"></div>
+        <div class="relative py-12 md:py-[70px]">
+          <div class="reveal mb-8 flex items-end justify-between gap-4 md:mb-10">
+            <h2 id="agencias-dest-title" class="section-title">Explorá por Agencia y Concesionarias</h2>
+            <a href="./agencias.html" class="link-view shrink-0">Ver todas ${icon('arrow-up-right', 'h-4 w-4')}</a>
+          </div>
+          <ul class="reveal grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6 lg:gap-6">
+            ${agenciasDestacadas.slice(0, 6).map((a) => `
+            <li>
+              ${a.cuenta
+                ? `<a href="./agencia.html?id=${esc(encodeURIComponent(a.cuenta))}" class="${tarjetaAg}" aria-label="Ver los autos de ${esc(a.nombre)}">${logoAgencia(a)}</a>`
+                : `<button type="button" class="${tarjetaAg}" aria-expanded="false" aria-label="${esc(a.nombre)}: próximamente" data-ag-prox>
+                    ${logoAgencia(a)}
+                    <span class="absolute inset-0 hidden flex-col items-center justify-center gap-1 bg-white/95 p-3 text-center" data-ag-prox-txt>
+                      <span class="rounded-full bg-[#FFF4D6] px-2.5 py-0.5 text-[12px] font-bold text-[#8A5A00]">Próximamente</span>
+                      <span class="text-[13px] text-ink/70">${esc(a.nombre)} se suma pronto</span>
+                    </span>
+                  </button>`}
+            </li>`).join('')}
+            ${agenciasDestacadas.length < 6 ? `
+            <li>
+              <a href="#agencias" class="${tarjetaAg} flex-col gap-1 border-dashed text-center">
+                <span class="text-[15px] font-bold transition-colors group-hover:text-brand">Tu agencia acá</span>
+                <span class="text-[13px] text-ink/60">Sumate a Red de Autos</span>
+              </a>
+            </li>` : ''}
           </ul>
         </div>
       </div>
