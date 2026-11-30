@@ -31,6 +31,23 @@ const cors = (origin: string | null) => ({
 
 type A = Record<string, unknown>;
 
+/** Aviso al admin por Telegram (texto plano). Si falla, no frena la publicación. */
+async function avisarAdminTelegram(texto: string) {
+  try {
+    const token = env("TELEGRAM_BOT_TOKEN");
+    if (!token) return;
+    const { data: tel } = await db.rpc("config_privada", { p_clave: "admin_whatsapp" });
+    const admin = env("ADMIN_WHATSAPP") || (tel as string) || "";
+    if (!admin) return;
+    const { data: chat } = await db.from("telegram_chats").select("chat_id").eq("telefono", admin).maybeSingle();
+    if (!chat?.chat_id) return;
+    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chat.chat_id, text: texto.slice(0, 3500), disable_web_page_preview: true }),
+    });
+  } catch (e) { console.error("aviso telegram", e); }
+}
+
 /** Avisa a las alertas de compradores que entraron autos nuevos (no frena la respuesta si falla). */
 function avisarAlertas(ids: string[]) {
   if (!ids.length) return;
@@ -234,6 +251,17 @@ Deno.serve(async (req) => {
       if (viejas.length) await db.storage.from(BUCKET).remove(viejas);
       if (doc?.vieja) await db.storage.from(DOCS).remove([doc.vieja]);
       avisarAlertas(idsNuevos); // los de particulares se avisan cuando el admin los aprueba
+      if (esParticular) {
+        const a = limpios[0].auto;
+        const { data: quien } = await db.from("mkt_cuentas").select("nombre, telefono").eq("id", cuenta.id).single();
+        await avisarAdminTelegram([
+          nuevos ? "🚗 Auto de particular para revisar" : "✏️ Un particular cambió su auto (para revisar de nuevo)",
+          `${a.marca} ${a.modelo} ${a.version} ${a.anio} · ${a.km} km · ${a.moneda === "USD" ? "US$" : "$"} ${Number(a.precio).toLocaleString("es-AR")}`,
+          `Patente ${doc!.dominio}${doc!.cedula ? " · con cédula para verificar" : ""}`,
+          `${quien?.nombre ?? ""} · WhatsApp +${quien?.telefono ?? ""}`,
+          "Revisalo en: https://skielxi-ux.github.io/RDA-Marketplace/admin.html (Autos)",
+        ].join("\n"));
+      }
       return json({ ok: true, nuevos, actualizados, revision: esParticular });
     }
 

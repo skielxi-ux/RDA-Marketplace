@@ -190,6 +190,14 @@ async function registrar(b: A, json: J, err: J) {
   await db.rpc("mkt_set_pin", { p_tel: tel, p_pin: pin });
   const s = await sesion(tel, tipo);
   const { data: c } = await db.from("mkt_cuentas").select("*").eq("telefono", tel).single();
+  if (tipo === "particular") {
+    await avisarAdminTelegram([
+      "🙋 Nuevo particular registrado",
+      `${c.nombre}${c.ciudad ? ` · ${c.ciudad}, ${c.provincia}` : ""}`,
+      `WhatsApp +${tel}`,
+      "No hace falta aprobar la cuenta: te aviso cuando publique un auto para revisar.",
+    ].join("\n"));
+  }
   if (tipo === "vendedor") {
     await avisarAdminTelegram([
       "🤝 Nuevo vendedor independiente (para revisar)",
