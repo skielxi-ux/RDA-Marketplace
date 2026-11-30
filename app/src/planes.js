@@ -18,6 +18,8 @@ initHeader();
 initDrawer();
 initAuth();
 
+/** Marcas de un concesionario (puede tener varias, separadas por coma). */
+const marcasDe = (c) => String(c.marca || '').split(',').map((m) => m.trim()).filter(Boolean);
 const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const iniciales = (n) => n.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 const fmtTel = (t) => String(t).replace(/^(\d{3})(\d{3})(\d{4})$/, '$1 $2-$3');
@@ -85,7 +87,7 @@ function tarjetaVendedor(v, c) {
   if (!datos.some((c) => c.id === elegido)) elegido = datos.length === 1 ? datos[0].id : null;
   const sumate = (c) => waRda(`¡Hola! Vendo planes de ahorro en ${c.nombre} y quiero aparecer en Red de Autos.`);
 
-  const marcas = [...new Set(datos.map((c) => c.marca))].sort((a, b) => a.localeCompare(b, 'es'));
+  const marcas = [...new Set(datos.flatMap(marcasDe))].sort((a, b) => a.localeCompare(b, 'es'));
   if (marcas.length > 1) {
     $('[data-pl-marcas]').innerHTML = ['', ...marcas].map((m, i) => `<label class="filter-pill"><input type="radio" name="pl-marca" value="${esc(m)}" class="sr-only" ${i ? '' : 'checked'} /><span>${esc(m || 'Todas')}</span></label>`).join('');
   }
@@ -108,7 +110,7 @@ function tarjetaVendedor(v, c) {
   const pintar = () => {
     const q = norm($('[data-pl-q]').value.trim());
     const marca = $('[name="pl-marca"]:checked')?.value ?? '';
-    const vis = datos.filter((c) => (!marca || c.marca === marca)
+    const vis = datos.filter((c) => (!marca || marcasDe(c).includes(marca))
       && (!q || norm(`${c.nombre} ${c.marca} ${c.ciudad ?? ''} ${(c.vendedores ?? []).map((v) => `${v.nombre} ${v.planes ?? ''}`).join(' ')}`).includes(q)));
     lista.innerHTML = vis.length ? vis.map((c) => tarjetaConcesionario(c, c.id === elegido)).join('')
       : '<li class="col-span-full py-10 text-center text-ink/60">No encontramos concesionarios con esa búsqueda.</li>';
