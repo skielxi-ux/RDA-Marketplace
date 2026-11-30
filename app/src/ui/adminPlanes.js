@@ -23,7 +23,7 @@ export async function renderPlanes(box, api, ui) {
     <div class="flex flex-wrap items-center justify-between gap-4">
       <div>
         <h2 class="text-[22px] font-bold">Planes de ahorro</h2>
-        <p class="mt-1 text-[14px] text-ink/60">${concesionarios.length} concesionarios · ${nVend} vendedores · se ven en <a href="./planes-de-ahorro.html" target="_blank" rel="noopener" class="text-brand underline">la página de Planes de ahorro</a> (solo los concesionarios con algún vendedor visible). Clics = veces que tocaron WhatsApp o Llamar en los últimos 30 días (uno por persona por día).</p>
+        <p class="mt-1 text-[14px] text-ink/60">${concesionarios.length} concesionarios · ${nVend} vendedores · se ven en <a href="./planes-de-ahorro.html" target="_blank" rel="noopener" class="text-brand underline">la página de Planes de ahorro</a> (los que no tienen vendedores aparecen como “Próximamente”). Clics = veces que tocaron WhatsApp o Llamar en los últimos 30 días (uno por persona por día).</p>
       </div>
       <button type="button" class="btn-primary h-[46px] !px-5" data-pl-nuevo-con>${icon('plus', 'h-4 w-4')} Nuevo concesionario</button>
     </div>
@@ -59,7 +59,7 @@ export async function renderPlanes(box, api, ui) {
               <button type="button" class="btn-outline h-[38px] !px-3 text-[13px]" data-pl-editar-vend="${esc(v.id)}">Editar</button>
               <button type="button" class="btn-outline h-[38px] !px-3 text-[13px] hover:!border-[#D92D20] hover:!bg-[#D92D20]" data-pl-borrar-vend="${esc(v.id)}" aria-label="Borrar ${esc(v.nombre)}">${icon('x', 'h-4 w-4')}</button>
             </div>
-          </li>`).join('') : '<li class="rounded-xl bg-soft px-4 py-3 text-[14px] text-ink/60">Sin vendedores todavía. No se muestra en la página hasta que cargues uno.</li>'}
+          </li>`).join('') : '<li class="rounded-xl bg-soft px-4 py-3 text-[14px] text-ink/60">Sin vendedores todavía. En la página se muestra como “Próximamente”.</li>'}
         </ul>
       </section>`).join('') : '<p class="rounded-2xl border border-dashed border-line px-6 py-12 text-center text-ink/60">Todavía no cargaste concesionarios. Empezá con "Nuevo concesionario" y después sumale sus vendedores.</p>'}
     </div>`;

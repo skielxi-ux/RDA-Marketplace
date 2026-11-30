@@ -36,7 +36,8 @@ function tarjetaConcesionario(c, activo) {
       </span>
       <span class="mt-3 text-[16px] font-bold leading-snug">${esc(c.nombre)}</span>
       <span class="mt-0.5 text-[13px] text-ink/60">${esc(c.marca)}${c.ciudad ? ` · ${esc(c.ciudad)}` : ''}</span>
-      <span class="mt-2 rounded-full bg-soft px-2.5 py-0.5 text-[12px] font-medium text-ink/70">${n} ${n === 1 ? 'vendedor' : 'vendedores'}</span>
+      ${n ? `<span class="mt-2 rounded-full bg-soft px-2.5 py-0.5 text-[12px] font-medium text-ink/70">${n} ${n === 1 ? 'vendedor' : 'vendedores'}</span>`
+          : '<span class="mt-2 rounded-full bg-[#FFF4D6] px-2.5 py-0.5 text-[12px] font-medium text-[#8A5A00]">Próximamente</span>'}
     </button>
   </li>`;
 }
@@ -82,6 +83,7 @@ function tarjetaVendedor(v, c) {
 
   let elegido = new URLSearchParams(location.search).get('c');
   if (!datos.some((c) => c.id === elegido)) elegido = datos.length === 1 ? datos[0].id : null;
+  const sumate = (c) => waRda(`¡Hola! Vendo planes de ahorro en ${c.nombre} y quiero aparecer en Red de Autos.`);
 
   const marcas = [...new Set(datos.map((c) => c.marca))].sort((a, b) => a.localeCompare(b, 'es'));
   if (marcas.length > 1) {
@@ -95,7 +97,12 @@ function tarjetaVendedor(v, c) {
     vendBox.hidden = !c;
     if (!c) return;
     $('[data-pl-vend-sub]').textContent = `${c.nombre} · ${c.marca}${c.direccion ? ` · ${c.direccion}` : ''}${c.ciudad ? `, ${c.ciudad}` : ''}`;
-    $('[data-pl-vendedores]').innerHTML = (c.vendedores ?? []).map((v) => tarjetaVendedor(v, c)).join('');
+    $('[data-pl-vendedores]').innerHTML = c.vendedores?.length ? c.vendedores.map((v) => tarjetaVendedor(v, c)).join('') : `
+      <li class="col-span-full rounded-[20px] border border-dashed border-line p-6 text-center sm:p-8">
+        <p class="text-[18px] font-bold">Próximamente vas a poder hablar con los vendedores de ${esc(c.nombre)}</p>
+        <p class="mx-auto mt-1 max-w-[520px] text-[15px] text-ink/70">Mientras tanto, mirá los otros concesionarios.</p>
+        <a href="${esc(sumate(c))}" target="_blank" rel="noopener noreferrer" class="btn-outline mt-5 h-[46px] !px-5 text-[14px]">${icon('whatsapp', 'h-4 w-4')} ¿Vendés planes en ${esc(c.nombre)}? Sumate</a>
+      </li>`;
     if (scroll) vendBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   const pintar = () => {
