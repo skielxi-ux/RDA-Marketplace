@@ -7,7 +7,11 @@ const SEGURA = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|jpg)$/;
 const BASE = SITE.fotosCdn ? SITE.fotosCdn.replace(/\/$/, '') : `${SITE.supabase.url}/storage/v1/object/public/mkt-fotos`;
 export const fotoUrl = (path) => (SEGURA.test(String(path)) ? `${BASE}/${path}` : '');
 /** Logo o foto de Planes de ahorro (carpeta planes/ del mismo bucket). */
-export const planImgUrl = (path) => (/^planes\/[0-9a-f-]{36}\.(webp|jpg)$/.test(String(path)) ? `${BASE}/${path}` : '');
+export const planImgUrl = (path) => {
+  const p = String(path ?? '');
+  if (/^img\/planes\/[a-z0-9-]{2,40}\.webp$/.test(p)) return `./${p}`; // logo guardado en el propio sitio
+  return /^planes\/[0-9a-f-]{36}\.(webp|jpg)$/.test(p) ? `${BASE}/${p}` : '';
+};
 /** Logo de un partner (carpeta partners/ del mismo bucket). */
 export const logoPartnerUrl = (path) => (/^partners\/[0-9a-f-]{36}\.(webp|jpg)$/.test(String(path)) ? `${BASE}/${path}` : '');
 
