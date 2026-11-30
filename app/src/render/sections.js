@@ -6,16 +6,31 @@ import { icon } from '../lib/icons.js';
 import { heroSlides, HERO_WIDTHS, heroSrc, bodyTypes, reasons } from '../data/catalog.js';
 import { SEARCH_MAKES, searchBrands } from '../data/modelos.js';
 
+/** Texto de la primera foto del hero. En celular va abajo (sobre un degradé); desde tablet, a la izquierda. */
+const renderHeroIntro = () => `
+      <div class="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/45 to-transparent sm:bg-gradient-to-r sm:from-ink/80 sm:via-ink/40" aria-hidden="true"></div>
+      <div class="container-x relative flex h-full items-end pb-[120px] sm:items-center sm:pb-[70px] sm:pl-20 lg:pl-[110px]">
+        <div class="max-w-[560px] text-white">
+          <h1 id="hero-title" class="text-[32px] font-bold leading-[1.08] sm:text-[44px] lg:text-[56px]">El mundo automotor nos necesitaba.</h1>
+          <p class="mt-3 text-[17px] text-white/90 sm:mt-4 sm:text-[20px]">Comprá y vendé tu auto de forma segura.</p>
+          <ul class="mt-5 flex flex-wrap gap-2" aria-label="Para quién es Red de Autos">
+            <li><a href="#vender" class="hero-chip">Particulares</a></li>
+            <li><a href="#agencias" class="hero-chip">Agencias</a></li>
+            <li><a href="./autos.html?vendedor=oficial" class="hero-chip">Concesionarios oficiales</a></li>
+          </ul>
+        </div>
+      </div>`;
+
 export const renderHeroSlides = () =>
   heroSlides
     .map((s, i) => `
-    <div class="swiper-slide hero-slide relative overflow-hidden" role="group" aria-roledescription="diapositiva" aria-label="${i + 1} de ${heroSlides.length}">
+    <div class="swiper-slide hero-slide relative overflow-hidden" role="group" aria-roledescription="diapositiva" aria-label="${i + 1} de ${heroSlides.length}"${s.intro ? ' data-swiper-autoplay="9000"' : ''}>
       <img class="hero-bg absolute inset-0 h-full w-full object-cover" data-pos="${esc(s.pos)}"
         src="${esc(heroSrc(s.file, 1600))}"
         srcset="${esc(HERO_WIDTHS.map((w) => `${heroSrc(s.file, w)} ${w}w`).join(', '))}"
         sizes="100vw" width="1600" height="900" alt="${esc(s.alt)}"
         ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" />
-      <div class="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink/35 to-transparent" aria-hidden="true"></div>
+      ${s.intro ? renderHeroIntro() : '<div class="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink/35 to-transparent" aria-hidden="true"></div>'}
     </div>`)
     .join('');
 

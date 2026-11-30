@@ -12,6 +12,8 @@ export const srcset = (id, ratio, widths, extra = '') =>
 // Fotos propias del hero (en app/public/img/hero, en WebP 16:9 a 640/1024/1600/2400 px), sin texto encima.
 // pos: punto de la foto que queda a la vista cuando se recorta (celular).
 export const heroSlides = [
+  // Primera foto: presentación del sitio con texto (el título es el h1 de la página)
+  { file: 'familia', pos: '64% 40%', alt: 'Familia con su bebé sentada en el baúl de una camioneta en un concesionario', intro: true },
   { file: 'byd-dolphin-mini', pos: '62% 55%', alt: 'BYD Dolphin Mini amarillo en una calle de edificios de colores' },
   { file: 'mg3', pos: '45% 55%', alt: 'MG3 azul frente a una estructura naranja con el cielo de fondo' },
   { file: 'concesionario', pos: '48% 50%', alt: 'Pareja sonriente revisando el baúl de un auto en un concesionario' },

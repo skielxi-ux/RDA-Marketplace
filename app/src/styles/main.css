@@ -24,6 +24,7 @@
 
 /* ---------- Componentes ---------- */
 @layer components {
+  .hero-chip { @apply inline-flex h-9 items-center rounded-full border border-white/40 bg-white/15 px-4 text-[14px] font-medium text-white backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-white hover:bg-white hover:text-ink; }
   .container-x { @apply mx-auto w-full max-w-[1440px] px-4 sm:px-6 xl:px-[15px]; }
   .section-title { @apply text-[28px] font-bold leading-[1.1] sm:text-[34px] md:text-[40px]; }
 
