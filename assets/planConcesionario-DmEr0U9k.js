@@ -1,4 +1,4 @@
-import{n as e,t}from"./icons-NwLFLFvC.js";import{a as n}from"./fotos-m8363QVc.js";import{a as r}from"./dom-DPLRTYKa.js";var i=e=>String(e).split(/\s+/).slice(0,2).map(e=>e[0]).join(``).toUpperCase(),a=e=>String(e).replace(/^(\d{3})(\d{3})(\d{4})$/,`$1 $2-$3`),o=e=>`./plan-${e}.html`,s=(e,t)=>`https://wa.me/${e.whatsapp}?text=${encodeURIComponent(`¡Hola ${e.nombre.split(` `)[0]}! Te contacto desde Red de Autos por un plan de ahorro ${t.marca} en ${t.nombre}.`)}`,c=e=>`https://wa.me/${r.whatsapp}?text=${encodeURIComponent(`¡Hola! Vendo planes de ahorro en ${e.nombre} y quiero aparecer en Red de Autos.`)}`;function l(r,o){let c=n(r.foto);return`
+import{n as e,t}from"./icons-NwLFLFvC.js";import{a as n}from"./fotos-Bk3ENkOk.js";import{a as r}from"./dom-ClIJz2zL.js";var i=e=>String(e).split(/\s+/).slice(0,2).map(e=>e[0]).join(``).toUpperCase(),a=e=>String(e).replace(/^(\d{3})(\d{3})(\d{4})$/,`$1 $2-$3`),o=e=>`./plan-${e}.html`,s=(e,t)=>`https://wa.me/${e.whatsapp}?text=${encodeURIComponent(`¡Hola ${e.nombre.split(` `)[0]}! Te contacto desde Red de Autos por un plan de ahorro ${t.marca} en ${t.nombre}.`)}`,c=e=>`https://wa.me/${r.whatsapp}?text=${encodeURIComponent(`¡Hola! Vendo planes de ahorro en ${e.nombre} y quiero aparecer en Red de Autos.`)}`;function l(r,o){let c=n(r.foto);return`
   <li class="flex flex-col rounded-[20px] border border-line bg-white p-5">
     <div class="flex items-center gap-4">
       ${c?`<img src="${e(c)}" alt="" width="72" height="72" loading="lazy" decoding="async" class="h-[72px] w-[72px] shrink-0 rounded-full object-cover" />`:`<span class="grid h-[72px] w-[72px] shrink-0 place-items-center rounded-full bg-[#EEF1FB] text-[22px] font-bold text-brand">${e(i(r.nombre))}</span>`}
@@ -17,7 +17,7 @@ import{n as e,t}from"./icons-NwLFLFvC.js";import{a as n}from"./fotos-m8363QVc.js
   <li class="flex flex-col overflow-hidden rounded-[20px] border border-line bg-white transition-all duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-[0_18px_40px_-18px_rgba(64,95,242,0.45)]">${i.length?`
     <div class="relative border-b border-line bg-white" data-pa-galeria>
       <div class="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-pa-track>
-        ${i.map((t,n)=>`<img src="${e(t)}" alt="${e(a)}${i.length>1?` · foto ${n+1} de ${i.length}`:``}" width="800" height="500" loading="lazy" decoding="async" class="aspect-[16/10] w-full shrink-0 snap-center object-contain" />`).join(``)}
+        ${i.map((t,n)=>`<img src="${e(t)}" alt="${e(a)}${i.length>1?` · foto ${n+1} de ${i.length}`:``}" width="1200" height="600" loading="lazy" decoding="async" class="aspect-[2/1] w-full shrink-0 snap-center object-contain p-2" />`).join(``)}
       </div>
       ${i.length>1?`
       <div class="pointer-events-none absolute inset-x-3 top-1/2 flex -translate-y-1/2 justify-between">
@@ -34,7 +34,7 @@ import{n as e,t}from"./icons-NwLFLFvC.js";import{a as n}from"./fotos-m8363QVc.js
     </div>
   </li>`};function d(n){if(!n.direccion)return``;let r=n.lat==null?`${n.direccion}, ${n.ciudad??``}, Tucumán`:`${n.lat},${n.lng}`,i=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(r)}`;return`
   <section class="mt-14" aria-labelledby="pc-ubic">
-    <div class="mb-5 flex flex-wrap items-end justify-between gap-4">
+    <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <h2 id="pc-ubic" class="text-[24px] font-bold">Ubicación</h2>
         <p class="mt-1 text-[15px] text-ink/70">${e(n.direccion)}${n.ciudad?`, ${e(n.ciudad)}`:``}</p>

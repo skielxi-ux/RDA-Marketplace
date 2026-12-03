@@ -39,7 +39,7 @@ const tarjetaAuto = (a) => {
   const galeria = fotos.length ? `
     <div class="relative border-b border-line bg-white" data-pa-galeria>
       <div class="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-pa-track>
-        ${fotos.map((u, i) => `<img src="${esc(u)}" alt="${esc(nombre)}${fotos.length > 1 ? ` · foto ${i + 1} de ${fotos.length}` : ''}" width="800" height="500" loading="lazy" decoding="async" class="aspect-[16/10] w-full shrink-0 snap-center object-contain" />`).join('')}
+        ${fotos.map((u, i) => `<img src="${esc(u)}" alt="${esc(nombre)}${fotos.length > 1 ? ` · foto ${i + 1} de ${fotos.length}` : ''}" width="1200" height="600" loading="lazy" decoding="async" class="aspect-[2/1] w-full shrink-0 snap-center object-contain p-2" />`).join('')}
       </div>
       ${fotos.length > 1 ? `
       <div class="pointer-events-none absolute inset-x-3 top-1/2 flex -translate-y-1/2 justify-between">
