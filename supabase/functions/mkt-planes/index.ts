@@ -184,6 +184,14 @@ Deno.serve(async (req) => {
         cuotas: p.cuotas ? Number(p.cuotas) : null, cuota_desde: n > 0 ? n : null, detalle: txt(p.detalle, 200) || null,
         orden: Number.isInteger(Number(p.orden)) ? Number(p.orden) : 0, activo: p.activo !== false, updated_at: new Date().toISOString(),
       };
+      const pesos = (v: unknown) => { const x = Number(String(v ?? "").replace(/[^\d]/g, "")); return x > 0 ? x : null; };
+      fila.valor_movil = pesos(p.valor_movil);
+      fila.valor_sin_imp = pesos(p.valor_sin_imp);
+      // Cuotas por tramo: una por línea, "1 = 582729" o "2 a 5 = 601983"
+      const tramos = String(p.tramos ?? "").split(/\n/).map((l) => /^\s*([\d][\d\s]*(?:a\s*\d+)?)\s*[=:]\s*\$?\s*([\d.,]+)\s*$/i.exec(l))
+        .filter(Boolean).slice(0, 12).map((m) => ({ tramo: m![1].replace(/\s+/g, " ").trim(), monto: pesos(m![2]) })).filter((t) => t.monto);
+      if (String(p.tramos ?? "").trim() && !tramos.length) return err("Revisá las cuotas por tramo: una por línea, por ejemplo 2 a 5 = 601983.");
+      fila.tramos = tramos.length ? tramos : null;
       if (!fila.modelo) return err("Escribí el modelo.");
       if (fila.cuotas !== null && (!Number.isInteger(fila.cuotas) || fila.cuotas < 6 || fila.cuotas > 180)) return err("Revisá la cantidad de cuotas.");
       const id = typeof p.id === "string" && p.id ? p.id : null;

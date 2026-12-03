@@ -271,6 +271,9 @@ export async function renderPlanes(box, api, ui) {
           ${campo('Cantidad de cuotas (opcional)', `<input class="auth-input" name="cuotas" type="number" min="6" max="180" value="${esc(a.cuotas ?? '')}" />`)}
           ${campo('Cuota desde ($, opcional)', `<input class="auth-input" name="cuota_desde" inputmode="numeric" value="${esc(a.cuota_desde ? Math.round(a.cuota_desde) : '')}" placeholder="Sin puntos" />`)}
           ${campo('Orden (opcional)', `<input class="auth-input" name="orden" type="number" value="${esc(a.orden ?? 0)}" />`)}
+          ${campo('Valor móvil ($, opcional)', `<input class="auth-input" name="valor_movil" inputmode="numeric" value="${esc(a.valor_movil ? Math.round(a.valor_movil) : '')}" />`)}
+          ${campo('Valor sin impuestos nacionales ($, opcional)', `<input class="auth-input" name="valor_sin_imp" inputmode="numeric" value="${esc(a.valor_sin_imp ? Math.round(a.valor_sin_imp) : '')}" />`)}
+          ${campo('Cuotas por tramo (opcional, una por línea)', `<textarea class="auth-input min-h-[110px] py-3" name="tramos" placeholder="1 = 582729&#10;2 a 5 = 601983&#10;6 a 24 = 544524&#10;25 a 84 = 539053">${esc((a.tramos ?? []).map((t) => `${t.tramo} = ${Math.round(t.monto)}`).join('\n'))}</textarea>`, 'sm:col-span-3')}
           ${campo('Detalle (opcional)', `<input class="auth-input" name="detalle" maxlength="200" value="${esc(a.detalle ?? '')}" placeholder="Ej.: Adjudicación pactada en cuota 4" />`, 'sm:col-span-3')}
           <label class="flex items-center gap-2 text-[15px] sm:col-span-3"><input type="checkbox" name="activo" class="h-4 w-4" ${a.activo === false ? '' : 'checked'} /> Visible en la página</label>
         </div>
@@ -290,7 +293,8 @@ export async function renderPlanes(box, api, ui) {
       const v = (k) => f.elements[k].value;
       try {
         await api('guardar_auto', { auto: { id: a.id, concesionario_id: con.id, modelo: v('modelo'), version: v('version'), tipo: v('tipo'),
-          cuotas: v('cuotas'), cuota_desde: v('cuota_desde'), orden: v('orden'), detalle: v('detalle'), activo: f.elements.activo.checked } });
+          cuotas: v('cuotas'), cuota_desde: v('cuota_desde'), orden: v('orden'), detalle: v('detalle'),
+          valor_movil: v('valor_movil'), valor_sin_imp: v('valor_sin_imp'), tramos: v('tramos'), activo: f.elements.activo.checked } });
         ui.toast('Auto guardado');
         await recargar();
       } catch (ex) { const eb = $('[data-pa-error]', f); eb.textContent = ex.message; eb.classList.remove('hidden'); btn.disabled = false; }

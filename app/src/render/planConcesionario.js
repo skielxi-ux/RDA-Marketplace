@@ -33,13 +33,30 @@ export function tarjetaVendedor(v, c) {
   </li>`;
 }
 
-const tarjetaAuto = (a) => `
-  <li class="flex flex-col rounded-[20px] border border-line bg-white p-5">
-    <p class="text-[18px] font-bold leading-snug">${esc(a.modelo)}${a.version ? ` <span class="font-medium text-ink/70">${esc(a.version)}</span>` : ''}</p>
-    ${a.tipo || a.cuotas ? `<p class="mt-2 flex flex-wrap gap-2 text-[13px]">${a.tipo ? `<span class="rounded-full bg-soft px-2.5 py-0.5 font-medium">Plan ${esc(a.tipo)}</span>` : ''}${a.cuotas ? `<span class="rounded-full bg-soft px-2.5 py-0.5 font-medium">${esc(a.cuotas)} cuotas</span>` : ''}</p>` : ''}
-    ${a.cuota_desde ? `<p class="mt-3 text-[14px] text-ink/60">Cuota desde <b class="block text-[22px] text-ink">${esc(pesos(a.cuota_desde))}</b></p>` : ''}
-    ${a.detalle ? `<p class="mt-3 text-[14px] text-ink/70">${esc(a.detalle)}</p>` : ''}
+/** Card de un auto con plan: cuota de adhesión, valor móvil, cuotas por tramo y detalle (como la ficha oficial). */
+const tarjetaAuto = (a) => {
+  const tramos = Array.isArray(a.tramos) ? a.tramos.filter((t) => t && t.tramo && Number(t.monto) > 0) : [];
+  const adhesion = tramos.length ? tramos[0].monto : null;
+  return `
+  <li class="flex flex-col overflow-hidden rounded-[20px] border border-line bg-white">
+    <div class="border-b border-line bg-soft p-5">
+      <p class="text-[13px] font-bold uppercase tracking-[0.06em] text-ink/50">Plan de ahorro${a.tipo ? ` ${esc(a.tipo)}` : ''}</p>
+      <p class="mt-1 text-[22px] font-bold leading-snug">${esc(a.modelo)}${a.version ? ` <span class="font-medium text-ink/70">${esc(a.version)}</span>` : ''}</p>
+      ${a.tipo || a.cuotas ? `<p class="mt-2 flex flex-wrap gap-2 text-[13px]">${a.tipo ? `<span class="rounded-full bg-white px-2.5 py-0.5 font-medium">Plan ${esc(a.tipo)}</span>` : ''}${a.cuotas ? `<span class="rounded-full bg-white px-2.5 py-0.5 font-medium">${esc(a.cuotas)} cuotas</span>` : ''}</p>` : ''}
+    </div>
+    <div class="flex flex-1 flex-col p-5">
+      ${adhesion ? `<p class="text-[14px] text-ink/60">Cuota de adhesión <b class="block text-[28px] leading-tight text-ink">${esc(pesos(adhesion))}</b></p>`
+        : a.cuota_desde ? `<p class="text-[14px] text-ink/60">Cuota desde <b class="block text-[28px] leading-tight text-ink">${esc(pesos(a.cuota_desde))}</b></p>` : ''}
+      ${a.valor_movil ? `<p class="mt-3 text-[14px]">Valor móvil: <b>${esc(pesos(a.valor_movil))}</b>${a.valor_sin_imp ? `<span class="block text-[13px] text-ink/60">Valor sin impuestos nacionales ${esc(pesos(a.valor_sin_imp))}</span>` : ''}</p>` : ''}
+      ${tramos.length ? `
+      <table class="mt-4 w-full text-[14px]">
+        <caption class="mb-1 text-left text-[13px] font-bold uppercase tracking-[0.06em] text-ink/50">Valor de cuotas</caption>
+        <tbody>${tramos.map((t) => `<tr class="border-t border-line"><th scope="row" class="py-2 text-left font-normal text-ink/70">${/^\d+$/.test(String(t.tramo)) ? 'Cuota' : 'Cuotas'} ${esc(t.tramo)}</th><td class="py-2 text-right font-bold">${esc(pesos(t.monto))}</td></tr>`).join('')}</tbody>
+      </table>` : ''}
+      ${a.detalle ? `<p class="mt-4 text-[14px] text-ink/70">${esc(a.detalle)}</p>` : ''}
+    </div>
   </li>`;
+};
 
 function ubicacion(c) {
   if (!c.direccion) return '';
@@ -103,7 +120,7 @@ export function renderPlanConcesionario(c) {
         <ul class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           ${autos.length ? autos.map(tarjetaAuto).join('') : `<li class="col-span-full rounded-[20px] bg-soft px-6 py-8 text-center text-[15px] text-ink/70">Pronto vas a ver acá los autos con plan. Mientras tanto, consultá con un vendedor.</li>`}
         </ul>
-        ${autos.some((a) => a.cuota_desde) ? '<p class="mt-3 text-[13px] text-ink/60">Las cuotas son de referencia y cambian todos los meses: confirmalas con el vendedor.</p>' : ''}
+        ${autos.some((a) => a.cuota_desde || a.tramos?.length) ? '<p class="mt-3 text-[13px] text-ink/60">Las cuotas son de referencia y cambian todos los meses: confirmalas con el vendedor.</p>' : ''}
       </section>
 
       ${ubicacion(c)}

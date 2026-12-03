@@ -13,13 +13,24 @@ import{n as e,t}from"./icons-NwLFLFvC.js";import{a as n}from"./fotos-Ddtcl8zs.js
       <a href="${e(c(r,o))}" target="_blank" rel="noopener noreferrer" class="btn-primary btn-wa h-[48px] justify-center !px-3" data-pl-clic="whatsapp" data-id="${e(r.id)}">${t(`whatsapp`,`h-4 w-4`)} WhatsApp</a>
       <a href="tel:+54${e(r.telefono)}" class="btn-outline h-[48px] justify-center !px-3" data-pl-clic="llamada" data-id="${e(r.id)}" aria-label="Llamar a ${e(r.nombre)} al ${e(a(r.telefono))}">${t(`phone`,`h-4 w-4`)} Llamar</a>
     </div>
-  </li>`}var d=t=>`
-  <li class="flex flex-col rounded-[20px] border border-line bg-white p-5">
-    <p class="text-[18px] font-bold leading-snug">${e(t.modelo)}${t.version?` <span class="font-medium text-ink/70">${e(t.version)}</span>`:``}</p>
-    ${t.tipo||t.cuotas?`<p class="mt-2 flex flex-wrap gap-2 text-[13px]">${t.tipo?`<span class="rounded-full bg-soft px-2.5 py-0.5 font-medium">Plan ${e(t.tipo)}</span>`:``}${t.cuotas?`<span class="rounded-full bg-soft px-2.5 py-0.5 font-medium">${e(t.cuotas)} cuotas</span>`:``}</p>`:``}
-    ${t.cuota_desde?`<p class="mt-3 text-[14px] text-ink/60">Cuota desde <b class="block text-[22px] text-ink">${e(o(t.cuota_desde))}</b></p>`:``}
-    ${t.detalle?`<p class="mt-3 text-[14px] text-ink/70">${e(t.detalle)}</p>`:``}
-  </li>`;function f(n){if(!n.direccion)return``;let r=n.lat==null?`${n.direccion}, ${n.ciudad??``}, Tucumán`:`${n.lat},${n.lng}`,i=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(r)}`,a=n.lat==null?``:`<iframe title="Mapa de ${e(n.nombre)}" src="https://www.openstreetmap.org/export/embed.html?bbox=${(n.lng-.008).toFixed(4)},${(n.lat-.005).toFixed(4)},${(n.lng+.008).toFixed(4)},${(n.lat+.005).toFixed(4)}&amp;layer=mapnik&amp;marker=${n.lat},${n.lng}" loading="lazy" class="h-[300px] w-full rounded-[20px] border border-line md:h-[360px]"></iframe>`;return`
+  </li>`}var d=t=>{let n=Array.isArray(t.tramos)?t.tramos.filter(e=>e&&e.tramo&&Number(e.monto)>0):[],r=n.length?n[0].monto:null;return`
+  <li class="flex flex-col overflow-hidden rounded-[20px] border border-line bg-white">
+    <div class="border-b border-line bg-soft p-5">
+      <p class="text-[13px] font-bold uppercase tracking-[0.06em] text-ink/50">Plan de ahorro${t.tipo?` ${e(t.tipo)}`:``}</p>
+      <p class="mt-1 text-[22px] font-bold leading-snug">${e(t.modelo)}${t.version?` <span class="font-medium text-ink/70">${e(t.version)}</span>`:``}</p>
+      ${t.tipo||t.cuotas?`<p class="mt-2 flex flex-wrap gap-2 text-[13px]">${t.tipo?`<span class="rounded-full bg-white px-2.5 py-0.5 font-medium">Plan ${e(t.tipo)}</span>`:``}${t.cuotas?`<span class="rounded-full bg-white px-2.5 py-0.5 font-medium">${e(t.cuotas)} cuotas</span>`:``}</p>`:``}
+    </div>
+    <div class="flex flex-1 flex-col p-5">
+      ${r?`<p class="text-[14px] text-ink/60">Cuota de adhesión <b class="block text-[28px] leading-tight text-ink">${e(o(r))}</b></p>`:t.cuota_desde?`<p class="text-[14px] text-ink/60">Cuota desde <b class="block text-[28px] leading-tight text-ink">${e(o(t.cuota_desde))}</b></p>`:``}
+      ${t.valor_movil?`<p class="mt-3 text-[14px]">Valor móvil: <b>${e(o(t.valor_movil))}</b>${t.valor_sin_imp?`<span class="block text-[13px] text-ink/60">Valor sin impuestos nacionales ${e(o(t.valor_sin_imp))}</span>`:``}</p>`:``}
+      ${n.length?`
+      <table class="mt-4 w-full text-[14px]">
+        <caption class="mb-1 text-left text-[13px] font-bold uppercase tracking-[0.06em] text-ink/50">Valor de cuotas</caption>
+        <tbody>${n.map(t=>`<tr class="border-t border-line"><th scope="row" class="py-2 text-left font-normal text-ink/70">${/^\d+$/.test(String(t.tramo))?`Cuota`:`Cuotas`} ${e(t.tramo)}</th><td class="py-2 text-right font-bold">${e(o(t.monto))}</td></tr>`).join(``)}</tbody>
+      </table>`:``}
+      ${t.detalle?`<p class="mt-4 text-[14px] text-ink/70">${e(t.detalle)}</p>`:``}
+    </div>
+  </li>`};function f(n){if(!n.direccion)return``;let r=n.lat==null?`${n.direccion}, ${n.ciudad??``}, Tucumán`:`${n.lat},${n.lng}`,i=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(r)}`,a=n.lat==null?``:`<iframe title="Mapa de ${e(n.nombre)}" src="https://www.openstreetmap.org/export/embed.html?bbox=${(n.lng-.008).toFixed(4)},${(n.lat-.005).toFixed(4)},${(n.lng+.008).toFixed(4)},${(n.lat+.005).toFixed(4)}&amp;layer=mapnik&amp;marker=${n.lat},${n.lng}" loading="lazy" class="h-[300px] w-full rounded-[20px] border border-line md:h-[360px]"></iframe>`;return`
   <section class="mt-14" aria-labelledby="pc-ubic">
     <div class="mb-5 flex flex-wrap items-end justify-between gap-4">
       <div>
@@ -65,7 +76,7 @@ import{n as e,t}from"./icons-NwLFLFvC.js";import{a as n}from"./fotos-Ddtcl8zs.js
         <ul class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           ${c.length?c.map(d).join(``):`<li class="col-span-full rounded-[20px] bg-soft px-6 py-8 text-center text-[15px] text-ink/70">Pronto vas a ver acá los autos con plan. Mientras tanto, consultá con un vendedor.</li>`}
         </ul>
-        ${c.some(e=>e.cuota_desde)?`<p class="mt-3 text-[13px] text-ink/60">Las cuotas son de referencia y cambian todos los meses: confirmalas con el vendedor.</p>`:``}
+        ${c.some(e=>e.cuota_desde||e.tramos?.length)?`<p class="mt-3 text-[13px] text-ink/60">Las cuotas son de referencia y cambian todos los meses: confirmalas con el vendedor.</p>`:``}
       </section>
 
       ${f(r)}
