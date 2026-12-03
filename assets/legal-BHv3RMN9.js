@@ -1,0 +1,1 @@
+import"./dom-hKZsZebe.js";import{c as e,n as t,s as n}from"./auth-By1b55_8.js";document.documentElement.classList.add(`js`);var r=/\/plan-([a-z0-9]+(?:-[a-z0-9]+)*)\.html$/.exec(location.pathname);r&&r[1]!==`concesionario`&&document.querySelector(`main[data-404]`)&&location.replace(`./plan-concesionario.html?c=${r[1]}`),e(),n(),t();

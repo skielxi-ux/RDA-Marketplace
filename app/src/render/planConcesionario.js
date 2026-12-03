@@ -7,7 +7,6 @@ import { SITE } from '../data/site.js';
 
 const iniciales = (n) => String(n).split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 const fmtTel = (t) => String(t).replace(/^(\d{3})(\d{3})(\d{4})$/, '$1 $2-$3');
-const pesos = (n) => `$ ${Math.round(Number(n)).toLocaleString('es-AR')}`;
 export const urlPlanConcesionario = (slug) => `./plan-${slug}.html`;
 const waVendedor = (v, c) => `https://wa.me/${v.whatsapp}?text=${encodeURIComponent(`¡Hola ${v.nombre.split(' ')[0]}! Te contacto desde Red de Autos por un plan de ahorro ${c.marca} en ${c.nombre}.`)}`;
 const waSumate = (c) => `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(`¡Hola! Vendo planes de ahorro en ${c.nombre} y quiero aparecer en Red de Autos.`)}`;
@@ -35,25 +34,27 @@ export function tarjetaVendedor(v, c) {
 
 /** Card de un auto con plan: cuota de adhesión, valor móvil, cuotas por tramo y detalle (como la ficha oficial). */
 const tarjetaAuto = (a) => {
-  const tramos = Array.isArray(a.tramos) ? a.tramos.filter((t) => t && t.tramo && Number(t.monto) > 0) : [];
-  const adhesion = tramos.length ? tramos[0].monto : null;
+  const fotos = (Array.isArray(a.fotos) ? a.fotos : []).map(planImgUrl).filter(Boolean);
+  const nombre = `${a.modelo}${a.version ? ` ${a.version}` : ''}`;
+  const galeria = fotos.length ? `
+    <div class="relative border-b border-line bg-white" data-pa-galeria>
+      <div class="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-pa-track>
+        ${fotos.map((u, i) => `<img src="${esc(u)}" alt="${esc(nombre)}${fotos.length > 1 ? ` · foto ${i + 1} de ${fotos.length}` : ''}" width="800" height="500" loading="lazy" decoding="async" class="aspect-[16/10] w-full shrink-0 snap-center object-contain" />`).join('')}
+      </div>
+      ${fotos.length > 1 ? `
+      <div class="pointer-events-none absolute inset-x-3 top-1/2 flex -translate-y-1/2 justify-between">
+        <button type="button" class="round-nav pointer-events-auto bg-white" data-pa-foto="-1" aria-label="Foto anterior">${icon('chevron-left', 'h-4 w-4')}</button>
+        <button type="button" class="round-nav pointer-events-auto bg-white" data-pa-foto="1" aria-label="Foto siguiente">${icon('chevron-right', 'h-4 w-4')}</button>
+      </div>` : ''}
+    </div>` : '';
   return `
-  <li class="flex flex-col overflow-hidden rounded-[20px] border border-line bg-white">
-    <div class="border-b border-line bg-soft p-5">
-      <p class="text-[13px] font-bold uppercase tracking-[0.06em] text-ink/50">Plan de ahorro${a.tipo ? ` ${esc(a.tipo)}` : ''}</p>
-      <p class="mt-1 text-[22px] font-bold leading-snug">${esc(a.modelo)}${a.version ? ` <span class="font-medium text-ink/70">${esc(a.version)}</span>` : ''}</p>
-      ${a.tipo || a.cuotas ? `<p class="mt-2 flex flex-wrap gap-2 text-[13px]">${a.tipo ? `<span class="rounded-full bg-white px-2.5 py-0.5 font-medium">Plan ${esc(a.tipo)}</span>` : ''}${a.cuotas ? `<span class="rounded-full bg-white px-2.5 py-0.5 font-medium">${esc(a.cuotas)} cuotas</span>` : ''}</p>` : ''}
-    </div>
-    <div class="flex flex-1 flex-col p-5">
-      ${adhesion ? `<p class="text-[14px] text-ink/60">Cuota de adhesión <b class="block text-[28px] leading-tight text-ink">${esc(pesos(adhesion))}</b></p>`
-        : a.cuota_desde ? `<p class="text-[14px] text-ink/60">Cuota desde <b class="block text-[28px] leading-tight text-ink">${esc(pesos(a.cuota_desde))}</b></p>` : ''}
-      ${a.valor_movil ? `<p class="mt-3 text-[14px]">Valor móvil: <b>${esc(pesos(a.valor_movil))}</b>${a.valor_sin_imp ? `<span class="block text-[13px] text-ink/60">Valor sin impuestos nacionales ${esc(pesos(a.valor_sin_imp))}</span>` : ''}</p>` : ''}
-      ${tramos.length ? `
-      <table class="mt-4 w-full text-[14px]">
-        <caption class="mb-1 text-left text-[13px] font-bold uppercase tracking-[0.06em] text-ink/50">Valor de cuotas</caption>
-        <tbody>${tramos.map((t) => `<tr class="border-t border-line"><th scope="row" class="py-2 text-left font-normal text-ink/70">${/^\d+$/.test(String(t.tramo)) ? 'Cuota' : 'Cuotas'} ${esc(t.tramo)}</th><td class="py-2 text-right font-bold">${esc(pesos(t.monto))}</td></tr>`).join('')}</tbody>
-      </table>` : ''}
-      ${a.detalle ? `<p class="mt-4 text-[14px] text-ink/70">${esc(a.detalle)}</p>` : ''}
+  <li class="flex flex-col overflow-hidden rounded-[20px] border border-line bg-white transition-all duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-[0_18px_40px_-18px_rgba(64,95,242,0.45)]">${galeria}
+    <div class="flex flex-1 flex-col items-start gap-3 p-5">
+      <div>
+        <p class="text-[12px] font-bold uppercase tracking-[0.06em] text-ink/50">Plan de ahorro</p>
+        <p class="mt-1 text-[20px] font-bold leading-snug">${esc(nombre)}</p>
+      </div>
+      ${a.tipo ? `<span class="mt-auto rounded-full bg-brand/10 px-3 py-1 text-[14px] font-bold text-brand">Plan ${esc(a.tipo)}</span>` : ''}
     </div>
   </li>`;
 };
@@ -103,7 +104,7 @@ export function renderPlanConcesionario(c) {
     </section>
     <div class="container-x py-10 md:py-14">
       <section aria-labelledby="pc-vend">
-        <h2 id="pc-vend" class="text-[24px] font-bold">Hablá con un vendedor</h2>
+        <h2 id="pc-vend" class="scroll-mt-28 text-[24px] font-bold">Hablá con un vendedor</h2>
         <p class="mt-1 text-[15px] text-ink/70">Escribile por WhatsApp o llamalo directo para consultar cuotas, adjudicación y requisitos.</p>
         <ul class="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           ${vend.length ? vend.map((v) => tarjetaVendedor(v, c)).join('') : `
@@ -116,11 +117,10 @@ export function renderPlanConcesionario(c) {
 
       <section class="mt-14" aria-labelledby="pc-autos">
         <h2 id="pc-autos" class="text-[24px] font-bold">Autos con plan de ahorro</h2>
-        <p class="mt-1 text-[15px] text-ink/70">Modelos que ofrece ${esc(c.nombre)} por plan de ahorro.</p>
+        <p class="mt-1 text-[15px] text-ink/70">Si querés saber más acerca de uno de estos planes, comunicate con alguno de los <a href="#pc-vend" class="font-medium text-brand underline underline-offset-2">asesores oficiales</a> de forma directa.</p>
         <ul class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           ${autos.length ? autos.map(tarjetaAuto).join('') : `<li class="col-span-full rounded-[20px] bg-soft px-6 py-8 text-center text-[15px] text-ink/70">Pronto vas a ver acá los autos con plan. Mientras tanto, consultá con un vendedor.</li>`}
         </ul>
-        ${autos.some((a) => a.cuota_desde || a.tramos?.length) ? '<p class="mt-3 text-[13px] text-ink/60">Las cuotas son de referencia y cambian todos los meses: confirmalas con el vendedor.</p>' : ''}
       </section>
 
       ${ubicacion(c)}

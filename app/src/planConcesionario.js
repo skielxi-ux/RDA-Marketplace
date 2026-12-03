@@ -35,6 +35,15 @@ const slug = main.dataset.pcSlug || new URLSearchParams(location.search).get('c'
 
 // Clic a WhatsApp o Llamar: se cuenta (anónimo) sin frenar la acción
 main.addEventListener('click', (e) => {
+  const nav = e.target.closest('[data-pa-foto]');
+  if (nav) { // flechas de las fotos del auto
+    const track = nav.closest('[data-pa-galeria]').querySelector('[data-pa-track]');
+    const w = track.clientWidth, max = track.scrollWidth - w;
+    let x = track.scrollLeft + Number(nav.dataset.paFoto) * w;
+    if (x > max + 2) x = 0; else if (x < -2) x = max;
+    track.scrollTo({ left: x, behavior: 'smooth' });
+    return;
+  }
   const a = e.target.closest('[data-pl-clic]');
   if (a) rpc('mkt_registrar_clic_plan', { p_id: a.dataset.id, p_tipo: a.dataset.plClic }).catch(() => {});
 });
