@@ -39,7 +39,7 @@ const tarjetaAuto = (a) => {
   const galeria = fotos.length ? `
     <div class="relative border-b border-line bg-white" data-pa-galeria>
       <div class="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-pa-track>
-        ${fotos.map((u, i) => `<img src="${esc(u)}" alt="${esc(nombre)}${fotos.length > 1 ? ` · foto ${i + 1} de ${fotos.length}` : ''}" width="1200" height="600" loading="lazy" decoding="async" class="aspect-[2/1] w-full shrink-0 snap-center object-contain p-2" />`).join('')}
+        ${fotos.map((u, i) => `<img src="${esc(u)}" alt="${esc(nombre)}${fotos.length > 1 ? ` · foto ${i + 1} de ${fotos.length}` : ''}" width="1200" height="600" loading="lazy" decoding="async" class="aspect-[2/1] w-full shrink-0 snap-center object-contain p-1 sm:p-2" />`).join('')}
       </div>
       ${fotos.length > 1 ? `
       <div class="pointer-events-none absolute inset-x-3 top-1/2 flex -translate-y-1/2 justify-between">
@@ -49,12 +49,12 @@ const tarjetaAuto = (a) => {
     </div>` : '';
   return `
   <li class="flex flex-col overflow-hidden rounded-[20px] border border-line bg-white transition-all duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-[0_18px_40px_-18px_rgba(64,95,242,0.45)]">${galeria}
-    <div class="flex flex-1 flex-col items-start gap-3 p-5">
+    <div class="flex flex-1 flex-col items-start gap-2 p-3 sm:gap-3 sm:p-5">
       <div>
-        <p class="text-[12px] font-bold uppercase tracking-[0.06em] text-ink/50">Plan de ahorro</p>
-        <p class="mt-1 text-[20px] font-bold leading-snug">${esc(nombre)}</p>
+        <p class="text-[10px] font-bold uppercase tracking-[0.06em] text-ink/50 sm:text-[12px]">Plan de ahorro</p>
+        <p class="mt-0.5 text-[15px] font-bold leading-snug sm:mt-1 sm:text-[20px]">${esc(nombre)}</p>
       </div>
-      ${a.tipo ? `<span class="mt-auto rounded-full bg-brand/10 px-3 py-1 text-[14px] font-bold text-brand">Plan ${esc(a.tipo)}</span>` : ''}
+      ${a.tipo ? `<span class="mt-auto rounded-full bg-brand/10 px-2.5 py-0.5 text-[12px] font-bold text-brand sm:px-3 sm:py-1 sm:text-[14px]">Plan ${esc(a.tipo)}</span>` : ''}
     </div>
   </li>`;
 };
@@ -114,7 +114,7 @@ export function renderPlanConcesionario(c) {
       <section class="mt-14" aria-labelledby="pc-autos">
         <h2 id="pc-autos" class="text-[24px] font-bold">Autos con plan de ahorro</h2>
         <p class="mt-1 text-[15px] text-ink/70">Si querés saber más acerca de uno de estos planes, comunicate con alguno de los <a href="#pc-vend" class="font-medium text-brand underline underline-offset-2">asesores oficiales</a> de forma directa.</p>
-        <ul class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul class="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
           ${autos.length ? autos.map(tarjetaAuto).join('') : `<li class="col-span-full rounded-[20px] bg-soft px-6 py-8 text-center text-[15px] text-ink/70">Pronto vas a ver acá los autos con plan. Mientras tanto, consultá con un vendedor.</li>`}
         </ul>
       </section>
