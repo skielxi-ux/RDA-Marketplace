@@ -76,7 +76,7 @@ export const brands = [
 ];
 
 export const footer = {
-  about: 'Marketplace de autos 0km y usados de agencias multimarca y concesionarios oficiales de todo el país.',
+  about: 'Marketplace de autos 0km y usados de agencias multimarca y concesionarios oficiales de Tucumán.',
   join: {
     title: '¿Listo para vender más?',
     text: 'Publicá tu stock hoy y empezá a recibir consultas por WhatsApp.',
@@ -84,7 +84,8 @@ export const footer = {
   },
   columns: [
     { title: 'Red de Autos', links: [['Quiénes somos', './quienes-somos.html'], ['Cómo funciona', './como-funciona.html'], ['Preguntas frecuentes', './preguntas-frecuentes.html'], ['Seguros', './seguros.html'], ['Partners', './partners.html'], ['Contacto', '#contacto']] },
-    { title: 'Comprá', links: [['Todos los autos', './autos.html'], ['Agencias', './agencias.html'], ['Planes de ahorro', './planes-de-ahorro.html'], ['Autos 0km', './autos.html?condicion=0km'], ['Autos usados', './autos.html?condicion=usados'], ['De concesionarios oficiales', './autos.html?vendedor=oficial'], ['De particulares', './autos.html?vendedor=particular']] },
+    { title: 'Comprá', links: [['Todos los autos', './autos.html'], ['Autos 0km', './autos.html?condicion=0km'], ['Autos usados', './autos.html?condicion=usados'], ['De concesionarios oficiales', './autos.html?vendedor=oficial'], ['De particulares', './autos.html?vendedor=particular'], ['Agencias', './agencias.html'], ['Planes de ahorro', './planes-de-ahorro.html']] },
+    { title: 'Vendé', links: [['Publicá tu auto', './vende-con-nosotros.html#vender'], ['Sumá tu agencia', './vende-con-nosotros.html#agencias'], ['Vendedor independiente', './vende-con-nosotros.html#independientes'], ['Fotos de estudio', './vende-con-nosotros.html#fotos-estudio'], ['Vendé con nosotros', './vende-con-nosotros.html']] },
     { title: 'Marcas', links: [['Toyota', './autos.html?marca=Toyota'], ['Volkswagen', './autos.html?marca=Volkswagen'], ['Ford', './autos.html?marca=Ford'], ['Chevrolet', './autos.html?marca=Chevrolet'], ['Fiat', './autos.html?marca=Fiat'], ['Peugeot', './autos.html?marca=Peugeot']] },
     { title: 'Carrocerías', links: [['SUV', './autos.html?carroceria=suv'], ['Sedán', './autos.html?carroceria=sedan'], ['Hatchback', './autos.html?carroceria=hatchback'], ['Eléctrico', './autos.html?carroceria=electrico'], ['Deportivo', './autos.html?carroceria=deportivo']] },
   ],

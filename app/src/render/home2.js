@@ -4,6 +4,7 @@ import { icon } from '../lib/icons.js';
 import { SITE } from '../data/site.js';
 import { forDealers, forIndependents, fotoEstudio, sellPrivate, stats, testimonials, brands, footer, agenciasDestacadas } from '../data/home.js';
 import { logoSvg } from './logo.js';
+import { renderSocial } from './social.js';
 import { brandLogoSvg } from './brandLogos.js';
 
 export const renderForDealers = () => `
@@ -291,18 +292,19 @@ export const renderFooter = () => `${renderContacto()}
         <a href="${esc(footer.join.cta.href)}" class="btn-primary h-[54px] shrink-0 px-8">${esc(footer.join.cta.label)} ${icon('arrow-right', 'h-4 w-4')}</a>
       </div>
 
-      <div class="grid grid-cols-2 gap-x-6 gap-y-10 py-12 md:grid-cols-4 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr] md:py-[70px]">
-        <div class="col-span-2 md:col-span-4 lg:col-span-1">
+      <div class="grid grid-cols-2 gap-x-6 gap-y-10 py-12 sm:grid-cols-3 md:py-[70px] lg:grid-cols-[1.3fr_repeat(5,minmax(0,1fr))] lg:gap-x-8">
+        <div class="col-span-2 sm:col-span-3 lg:col-span-1">
           <a href="./" aria-label="Red de Autos, ir al inicio" class="inline-block">${logoSvg('h-10 w-auto', { text: '#FFFFFF' })}</a>
           <p class="mt-5 max-w-[300px] text-[15px] leading-[1.75] text-white/80">${esc(footer.about)}</p>
           <a href="tel:${esc(SITE.phone.tel)}" class="mt-5 flex w-fit items-center gap-2 text-[15px] transition-colors hover:text-brand-hover">${icon('phone', 'h-4 w-4')} ${esc(SITE.phone.display)}</a>
           <a href="mailto:${esc(SITE.email)}" class="mt-3 flex w-fit items-center gap-2 text-[15px] transition-colors hover:text-brand-hover">${icon('mail', 'h-4 w-4')} ${esc(SITE.email)}</a>
+          <div class="mt-6 flex items-center gap-2" role="group" aria-label="Nuestras redes">${renderSocial('!h-10 !w-10 border border-white/20 text-white hover:!border-white hover:!bg-white hover:!text-ink')}</div>
         </div>
         ${footer.columns.map((col) => `
         <nav aria-label="${esc(col.title)}">
-          <p class="mb-5 text-[18px] font-medium">${esc(col.title)}</p>
+          <p class="mb-5 text-[17px] font-medium">${esc(col.title)}</p>
           <ul class="space-y-3">
-            ${col.links.map(([label, href]) => `<li><a href="${esc(href)}" class="text-[15px] text-white/80 transition-colors hover:text-white hover:underline underline-offset-4">${esc(label)}</a></li>`).join('')}
+            ${col.links.map(([label, href]) => `<li><a href="${esc(href)}" class="text-[14px] text-white/80 transition-colors hover:text-white hover:underline underline-offset-4 lg:text-[15px]">${esc(label)}</a></li>`).join('')}
           </ul>
         </nav>`).join('')}
       </div>
