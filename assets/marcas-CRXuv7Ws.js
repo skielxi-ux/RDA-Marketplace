@@ -1,1 +1,0 @@
-import"./dom-CrbROQq5.js";import{c as e,n as t,s as n}from"./auth-IaaMP_Vk.js";document.documentElement.classList.add(`js`),e(),n(),t();

@@ -63,19 +63,15 @@ function ubicacion(c) {
   if (!c.direccion) return '';
   const destino = c.lat != null ? `${c.lat},${c.lng}` : `${c.direccion}, ${c.ciudad ?? ''}, Tucumán`;
   const llegar = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destino)}`;
-  const mapa = c.lat != null
-    ? `<iframe title="Mapa de ${esc(c.nombre)}" src="https://www.openstreetmap.org/export/embed.html?bbox=${(c.lng - 0.008).toFixed(4)},${(c.lat - 0.005).toFixed(4)},${(c.lng + 0.008).toFixed(4)},${(c.lat + 0.005).toFixed(4)}&amp;layer=mapnik&amp;marker=${c.lat},${c.lng}" loading="lazy" class="h-[300px] w-full rounded-[20px] border border-line md:h-[360px]"></iframe>`
-    : '';
   return `
   <section class="mt-14" aria-labelledby="pc-ubic">
-    <div class="mb-5 flex flex-wrap items-end justify-between gap-4">
+    <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <h2 id="pc-ubic" class="text-[24px] font-bold">Ubicación</h2>
         <p class="mt-1 text-[15px] text-ink/70">${esc(c.direccion)}${c.ciudad ? `, ${esc(c.ciudad)}` : ''}</p>
       </div>
       <a href="${esc(llegar)}" target="_blank" rel="noopener noreferrer" class="btn-outline h-[48px] !px-5">${icon('map-pin', 'h-4 w-4')} Cómo llegar</a>
     </div>
-    ${mapa}
   </section>`;
 }
 
