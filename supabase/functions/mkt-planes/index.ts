@@ -1,6 +1,7 @@
 // RDA Marketplace · Edge Function: mkt-planes (admin de Planes de ahorro: concesionarios y sus vendedores)
 // Solo la sesión del administrador. Acciones: listar (con clics a WhatsApp y llamadas) · url_imagen (logo o foto)
 // guardar_concesionario · borrar_concesionario · guardar_vendedor · borrar_vendedor
+// Comparador: guardar_plan · borrar_plan (planes por marca, cargados desde las listas oficiales)
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const env = (k: string, d = "") => Deno.env.get(k) ?? d;
@@ -52,10 +53,11 @@ Deno.serve(async (req) => {
     if (!email || !u?.user || u.user.email !== email) return err("Sesión vencida. Volvé a ingresar.", 401);
 
     if (b.accion === "listar") {
-      const [{ data: cs, error: e1 }, { data: vs, error: e2 }, { data: clics }] = await Promise.all([
+      const [{ data: cs, error: e1 }, { data: vs, error: e2 }, { data: clics }, { data: planes }] = await Promise.all([
         db.from("mkt_plan_concesionarios").select("*").order("marca").order("nombre"),
         db.from("mkt_plan_vendedores").select("*").order("nombre"),
         db.from("mkt_plan_clics").select("vendedor_id, tipo, dia"),
+        db.from("mkt_plan_planes").select("*").order("marca").order("modelo").order("cuotas"),
       ]);
       if (e1 || e2) throw e1 || e2;
       const desde = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
@@ -66,6 +68,7 @@ Deno.serve(async (req) => {
         c.set(k.vendedor_id, x);
       }
       return json({
+        planes: planes ?? [],
         concesionarios: (cs ?? []).map((x: A) => ({
           ...x, vendedores: (vs ?? []).filter((v: A) => v.concesionario_id === x.id).map((v: A) => ({ ...v, clics: c.get(v.id) ?? { whatsapp: 0, llamada: 0, total: 0 } })),
         })),
@@ -109,6 +112,38 @@ Deno.serve(async (req) => {
         fila.concesionario_id = con.id;
       }
       return json(await guardar("mkt_plan_vendedores", "foto", p, fila));
+    }
+
+    if (b.accion === "guardar_plan") {
+      const p = (b.plan ?? {}) as A;
+      const num = (v: unknown) => { const n = Number(String(v ?? "").replace(/[^\d,.]/g, "").replace(/\./g, "").replace(",", ".")); return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null; };
+      const fila: A = {
+        marca: txt(p.marca, 40), modelo: txt(p.modelo, 60), version: txt(p.version, 80) || null, tipo: txt(p.tipo, 20),
+        cuotas: Number(p.cuotas), cuota_desde: num(p.cuota_desde), cuota_pura: num(p.cuota_pura), valor_movil: num(p.valor_movil),
+        suscripcion: txt(p.suscripcion, 160) || null, gastos: txt(p.gastos, 160) || null, adjudicacion: txt(p.adjudicacion, 200) || null,
+        fuente: /^https:\/\/\S+$/.test(String(p.fuente ?? "").trim()) ? String(p.fuente).trim().slice(0, 300) : null,
+        datos_al: /^\d{4}-\d{2}-\d{2}$/.test(String(p.datos_al ?? "")) ? p.datos_al : new Date().toISOString().slice(0, 10),
+        activo: p.activo !== false, updated_at: new Date().toISOString(),
+      };
+      if (fila.marca.length < 2) return err("Escribí la marca.");
+      if (fila.modelo.length < 1) return err("Escribí el modelo.");
+      if (fila.tipo.length < 2) return err("Escribí el tipo de plan (por ejemplo 100% o 70/30).");
+      if (!Number.isInteger(fila.cuotas) || fila.cuotas < 6 || fila.cuotas > 180) return err("Revisá la cantidad de cuotas.");
+      if (!fila.cuota_desde && !fila.cuota_pura) return err("Cargá al menos la cuota (desde o pura).");
+      const id = typeof p.id === "string" && p.id ? p.id : null;
+      const { data, error } = id
+        ? await db.from("mkt_plan_planes").update(fila).eq("id", id).select("id").maybeSingle()
+        : await db.from("mkt_plan_planes").insert(fila).select("id").single();
+      if (error) throw error;
+      if (!data) return err("No encontré ese plan.", 404);
+      return json({ ok: true, id: data.id });
+    }
+
+    if (b.accion === "borrar_plan") {
+      const { error, count } = await db.from("mkt_plan_planes").delete({ count: "exact" }).eq("id", String(b.id ?? ""));
+      if (error) throw error;
+      if (!count) return err("No encontré ese plan.", 404);
+      return json({ ok: true });
     }
 
     if (b.accion === "borrar_concesionario" || b.accion === "borrar_vendedor") {

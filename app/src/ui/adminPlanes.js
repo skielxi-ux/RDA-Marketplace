@@ -16,7 +16,7 @@ const miniImg = (path, nombre, redonda) => planImgUrl(path)
 /** Pinta la pestaña. `api(accion, extra)` llama a mkt-planes con la sesión del admin; `ui` = { toast, handleError, dialog, sb }. */
 export async function renderPlanes(box, api, ui) {
   box.innerHTML = `<p class="flex items-center gap-2 text-ink/60">${icon('loader-circle', 'h-4 w-4 animate-spin')} Cargando planes de ahorro…</p>`;
-  const { concesionarios } = await api('listar');
+  const { concesionarios, planes = [] } = await api('listar');
   const nVend = concesionarios.reduce((s, c) => s + c.vendedores.length, 0);
 
   box.innerHTML = `
@@ -27,6 +27,34 @@ export async function renderPlanes(box, api, ui) {
       </div>
       <button type="button" class="btn-primary h-[46px] !px-5" data-pl-nuevo-con>${icon('plus', 'h-4 w-4')} Nuevo concesionario</button>
     </div>
+    <section class="mt-6 rounded-2xl border border-line bg-white p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-[18px] font-bold">Planes para el comparador</h3>
+          <p class="text-[13px] text-ink/60">${planes.length} planes cargados. Actualizalos cada mes con la lista oficial de cada marca: en la página se muestra la fecha de los datos.</p>
+        </div>
+        <button type="button" class="btn-primary h-[42px] !px-4 text-[14px]" data-pp-nuevo>${icon('plus', 'h-4 w-4')} Nuevo plan</button>
+      </div>
+      <div data-pp-form class="mt-4" hidden></div>
+      ${planes.length ? `
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full min-w-[640px] text-left text-[14px]">
+          <thead class="text-[12px] uppercase tracking-wide text-ink/50"><tr><th class="py-2 pr-3">Marca y modelo</th><th class="pr-3">Plan</th><th class="pr-3">Cuota desde</th><th class="pr-3">Datos al</th><th></th></tr></thead>
+          <tbody>${planes.map((x) => `
+            <tr class="border-t border-line ${x.activo ? '' : 'opacity-50'}">
+              <td class="py-2 pr-3"><b>${esc(x.marca)}</b> ${esc(x.modelo)}${x.version ? ` <span class="text-ink/60">${esc(x.version)}</span>` : ''}</td>
+              <td class="pr-3">${esc(x.tipo)} · ${esc(x.cuotas)} cuotas</td>
+              <td class="pr-3">${x.cuota_desde ? `$ ${esc(Number(x.cuota_desde).toLocaleString('es-AR', { maximumFractionDigits: 0 }))}` : '—'}</td>
+              <td class="pr-3">${esc(new Date(`${x.datos_al}T12:00:00`).toLocaleDateString('es-AR'))}</td>
+              <td class="whitespace-nowrap py-2 text-right">
+                <button type="button" class="btn-outline h-[34px] !px-3 text-[13px]" data-pp-editar="${esc(x.id)}">Editar</button>
+                <button type="button" class="btn-outline h-[34px] !px-2.5 text-[13px] hover:!border-[#D92D20] hover:!bg-[#D92D20]" data-pp-borrar="${esc(x.id)}" aria-label="Borrar ${esc(x.marca)} ${esc(x.modelo)}">${icon('x', 'h-4 w-4')}</button>
+              </td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>` : '<p class="mt-4 rounded-xl bg-soft px-4 py-3 text-[14px] text-ink/60">Todavía no hay planes. Mientras no haya, el comparador no aparece en la página.</p>'}
+    </section>
     <datalist id="pl-marcas">${searchBrands.map((m) => `<option value="${esc(m)}"></option>`).join('')}</datalist>
     <div data-pl-form class="mt-6" hidden></div>
     <div class="mt-6 grid gap-5">
@@ -164,6 +192,60 @@ export async function renderPlanes(box, api, ui) {
     if (!ok) return;
     try { await api(accion, { id }); ui.toast('Borrado'); await recargar(); } catch (ex) { ui.handleError(ex); }
   };
+
+  // ---- Planes del comparador ----
+  const ppForm = $('[data-pp-form]', box);
+  const abrirPlan = (x = {}) => {
+    const hoy = new Date().toISOString().slice(0, 10);
+    const n = (v) => (v ? Math.round(Number(v)) : '');
+    ppForm.innerHTML = `
+      <form class="rounded-2xl border border-line bg-soft p-5" novalidate>
+        <h4 class="text-[16px] font-bold">${x.id ? 'Editar plan' : 'Nuevo plan'}</h4>
+        <div class="mt-4 grid gap-4 sm:grid-cols-3">
+          ${campo('Marca', `<input class="auth-input" name="marca" maxlength="40" list="pl-marcas" value="${esc(x.marca ?? '')}" />`)}
+          ${campo('Modelo', `<input class="auth-input" name="modelo" maxlength="60" value="${esc(x.modelo ?? '')}" placeholder="Ej.: Kwid" />`)}
+          ${campo('Versión (opcional)', `<input class="auth-input" name="version" maxlength="80" value="${esc(x.version ?? '')}" />`)}
+          ${campo('Tipo de plan', `<input class="auth-input" name="tipo" maxlength="20" value="${esc(x.tipo ?? '')}" placeholder="100%, 70/30, 80/20…" />`)}
+          ${campo('Cantidad de cuotas', `<input class="auth-input" name="cuotas" type="number" min="6" max="180" value="${esc(x.cuotas ?? 84)}" />`)}
+          ${campo('Cuota desde ($, con impuestos)', `<input class="auth-input" name="cuota_desde" inputmode="numeric" value="${esc(n(x.cuota_desde))}" placeholder="Sin puntos ni centavos" />`)}
+          ${campo('Cuota pura ($, opcional)', `<input class="auth-input" name="cuota_pura" inputmode="numeric" value="${esc(n(x.cuota_pura))}" />`)}
+          ${campo('Valor del auto ($, opcional)', `<input class="auth-input" name="valor_movil" inputmode="numeric" value="${esc(n(x.valor_movil))}" />`)}
+          ${campo('Datos al', `<input class="auth-input" name="datos_al" type="date" value="${esc(x.datos_al ?? hoy)}" />`)}
+          ${campo('Derecho de suscripción (opcional)', `<input class="auth-input" name="suscripcion" maxlength="160" value="${esc(x.suscripcion ?? '')}" placeholder="Ej.: 3% del valor del auto, en cuotas" />`, 'sm:col-span-3')}
+          ${campo('Carga administrativa y otros gastos (opcional)', `<input class="auth-input" name="gastos" maxlength="160" value="${esc(x.gastos ?? '')}" />`, 'sm:col-span-3')}
+          ${campo('Adjudicación (opcional)', `<input class="auth-input" name="adjudicacion" maxlength="200" value="${esc(x.adjudicacion ?? '')}" placeholder="Ej.: Sorteo y licitación mensual; pactada en cuotas 4, 9 y 12" />`, 'sm:col-span-3')}
+          ${campo('Link a la fuente oficial (opcional)', `<input class="auth-input" name="fuente" maxlength="300" value="${esc(x.fuente ?? '')}" placeholder="https://…" />`, 'sm:col-span-3')}
+          <label class="flex items-center gap-2 text-[15px] sm:col-span-3"><input type="checkbox" name="activo" class="h-4 w-4" ${x.activo === false ? '' : 'checked'} /> Visible en el comparador</label>
+        </div>
+        <p class="mt-4 hidden rounded-xl bg-[#FDECEC] px-4 py-3 text-[14px] text-[#B42318]" data-pp-error></p>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <button type="submit" class="btn-primary h-[44px] !px-6">${icon('check', 'h-4 w-4')} Guardar</button>
+          <button type="button" class="btn-outline h-[44px] !px-5" data-pp-cancelar>Cancelar</button>
+        </div>
+      </form>`;
+    ppForm.hidden = false;
+    ppForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const f = $('form', ppForm);
+    $('[data-pp-cancelar]', f).addEventListener('click', () => { ppForm.hidden = true; ppForm.innerHTML = ''; });
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = $('[type=submit]', f); btn.disabled = true;
+      const v = (k) => f.elements[k].value;
+      try {
+        await api('guardar_plan', { plan: { id: x.id, marca: v('marca'), modelo: v('modelo'), version: v('version'), tipo: v('tipo'), cuotas: Number(v('cuotas')),
+          cuota_desde: v('cuota_desde'), cuota_pura: v('cuota_pura'), valor_movil: v('valor_movil'), datos_al: v('datos_al'),
+          suscripcion: v('suscripcion'), gastos: v('gastos'), adjudicacion: v('adjudicacion'), fuente: v('fuente'), activo: f.elements.activo.checked } });
+        ui.toast('Plan guardado');
+        await recargar();
+      } catch (ex) { const eb = $('[data-pp-error]', f); eb.textContent = ex.message; eb.classList.remove('hidden'); btn.disabled = false; }
+    });
+  };
+  $('[data-pp-nuevo]', box).addEventListener('click', () => abrirPlan());
+  $$('[data-pp-editar]', box).forEach((b) => b.addEventListener('click', () => abrirPlan(planes.find((x) => x.id === b.dataset.ppEditar))));
+  $$('[data-pp-borrar]', box).forEach((b) => b.addEventListener('click', () => {
+    const x = planes.find((y) => y.id === b.dataset.ppBorrar);
+    borrar('borrar_plan', x.id, `${x.marca} ${x.modelo}`, 'El plan deja de aparecer en el comparador. Si solo querés ocultarlo, editalo y destildá "Visible".');
+  }));
 
   $('[data-pl-nuevo-con]', box).addEventListener('click', () => abrirConcesionario());
   $$('[data-pl-editar-con]', box).forEach((b) => b.addEventListener('click', () => abrirConcesionario(concesionarios.find((c) => c.id === b.dataset.plEditarCon))));

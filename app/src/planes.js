@@ -65,6 +65,106 @@ function tarjetaVendedor(v, c) {
   </li>`;
 }
 
+// ---------- Comparador de planes: 3 desplegables (marca → plan) y una tabla lado a lado ----------
+const pesos = (n) => (n ? `$ ${Math.round(Number(n)).toLocaleString('es-AR')}` : '');
+const fecha = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
+const FILAS = [
+  ['Tipo de plan', (p) => esc(p.tipo)],
+  ['Cantidad de cuotas', (p) => `${esc(p.cuotas)} cuotas`],
+  ['Cuota desde', (p) => (p.cuota_desde ? `<b class="text-[18px]">${esc(pesos(p.cuota_desde))}</b>` : '')],
+  ['Cuota pura', (p) => esc(pesos(p.cuota_pura))],
+  ['Valor del auto', (p) => esc(pesos(p.valor_movil))],
+  ['Derecho de suscripción', (p) => esc(p.suscripcion ?? '')],
+  ['Carga administrativa y gastos', (p) => esc(p.gastos ?? '')],
+  ['Adjudicación', (p) => esc(p.adjudicacion ?? '')],
+  ['Datos al', (p) => esc(fecha(p.datos_al))],
+];
+
+async function iniciarComparador(concesionarios) {
+  let planes = [];
+  try { planes = await rpc('mkt_planes_comparador'); } catch { planes = []; }
+  if (!Array.isArray(planes) || !planes.length) return;
+  const box = $('[data-pc-box]');
+  box.hidden = false;
+  const marcas = [...new Set(planes.map((p) => p.marca))].sort((a, b) => a.localeCompare(b, 'es'));
+  const elegidos = [null, null, null];
+  const etiqueta = (p) => `${p.modelo}${p.version ? ` ${p.version}` : ''} · ${p.tipo} · ${p.cuotas} cuotas`;
+
+  $('[data-pc-selects]').innerHTML = [0, 1, 2].map((i) => `
+    <fieldset class="rounded-[20px] border border-line bg-white p-4">
+      <legend class="px-1 text-[15px] font-bold">Auto ${i + 1}</legend>
+      <label class="block"><span class="sr-only">Marca del auto ${i + 1}</span>
+        <select class="filter-input" data-pc-marca="${i}"><option value="">Elegí la marca</option>${marcas.map((m) => `<option>${esc(m)}</option>`).join('')}</select>
+      </label>
+      <label class="mt-2 block"><span class="sr-only">Plan del auto ${i + 1}</span>
+        <select class="filter-input" data-pc-plan="${i}" disabled><option value="">Elegí el plan</option></select>
+      </label>
+    </fieldset>`).join('');
+
+  /** Vendedores de esa marca en Tucumán (si hay algún concesionario con vendedores). */
+  const conVendedores = (marca) => concesionarios.find((c) => marcasDe(c).includes(marca) && c.vendedores?.length);
+
+  const pintar = () => {
+    const sel = elegidos.map((id) => planes.find((p) => p.id === id)).filter(Boolean);
+    const tabla = $('[data-pc-tabla]');
+    tabla.hidden = !sel.length;
+    $('[data-pc-nota]').textContent = 'Datos de referencia tomados de las listas oficiales de cada marca. Las cuotas cambian todos los meses: confirmalas con el vendedor antes de suscribirte.';
+    if (!sel.length) return;
+    const minimo = Math.min(...sel.map((p) => Number(p.cuota_desde) || Infinity));
+    const celda = (html) => (html ? html : '<span class="text-ink/40" title="La marca no publica este dato">—</span>');
+    tabla.innerHTML = `
+      <table class="w-full min-w-[560px] border-collapse text-left text-[14px]">
+        <thead>
+          <tr class="bg-soft">
+            <th scope="col" class="sticky left-0 z-[1] w-[118px] bg-soft p-3 sm:w-[170px] sm:p-4 text-[13px] font-medium text-ink/60">Plan</th>
+            ${sel.map((p) => `<th scope="col" class="p-4 align-top"><span class="block text-[13px] font-medium text-ink/60">${esc(p.marca)}</span><span class="block text-[17px] font-bold leading-snug">${esc(p.modelo)}${p.version ? ` <span class="font-medium text-ink/70">${esc(p.version)}</span>` : ''}</span>
+              ${sel.length > 1 && Number(p.cuota_desde) === minimo ? '<span class="mt-1 inline-block rounded-full bg-[#E8F5E9] px-2 py-0.5 text-[12px] font-bold text-[#1E6B34]">Cuota más baja</span>' : ''}</th>`).join('')}
+          </tr>
+        </thead>
+        <tbody>
+          ${FILAS.map(([titulo, f]) => `
+          <tr class="border-t border-line">
+            <th scope="row" class="sticky left-0 z-[1] bg-white p-3 align-top sm:p-4 text-[13px] font-medium text-ink/60">${titulo}</th>
+            ${sel.map((p) => `<td class="p-4 align-top">${celda(f(p))}</td>`).join('')}
+          </tr>`).join('')}
+          <tr class="border-t border-line">
+            <th scope="row" class="sticky left-0 z-[1] bg-white p-3 align-top sm:p-4 text-[13px] font-medium text-ink/60">Consultá</th>
+            ${sel.map((p) => {
+              const c = conVendedores(p.marca);
+              return `<td class="p-4 align-top">${c
+                ? `<a href="?c=${esc(encodeURIComponent(c.id))}#vendedores" class="btn-primary btn-wa h-[42px] !px-4 text-[14px]" data-pc-vend="${esc(c.id)}">${icon('whatsapp', 'h-4 w-4')} Vendedores ${esc(c.nombre)}</a>`
+                : p.fuente ? `<a href="${esc(p.fuente)}" target="_blank" rel="noopener noreferrer" class="text-[14px] font-medium text-brand underline">Ver en el sitio oficial</a>` : '<span class="text-ink/40">—</span>'}</td>`;
+            }).join('')}
+          </tr>
+        </tbody>
+      </table>`;
+  };
+
+  $('[data-pc-selects]').addEventListener('change', (e) => {
+    const m = e.target.closest('[data-pc-marca]');
+    if (m) {
+      const i = Number(m.dataset.pcMarca);
+      const sp = $(`[data-pc-plan="${i}"]`);
+      const opciones = planes.filter((p) => p.marca === m.value);
+      sp.innerHTML = `<option value="">${m.value ? 'Elegí el plan' : 'Elegí primero la marca'}</option>${opciones.map((p) => `<option value="${esc(p.id)}">${esc(etiqueta(p))}</option>`).join('')}`;
+      sp.disabled = !m.value;
+      elegidos[i] = opciones.length === 1 ? opciones[0].id : null;
+      if (elegidos[i]) sp.value = elegidos[i];
+      pintar();
+      return;
+    }
+    const pl = e.target.closest('[data-pc-plan]');
+    if (pl) { elegidos[Number(pl.dataset.pcPlan)] = pl.value || null; pintar(); }
+  });
+  // "Vendedores de …": elige ese concesionario arriba y baja a sus vendedores, sin recargar la página
+  $('[data-pc-tabla]').addEventListener('click', (e) => {
+    const a = e.target.closest('[data-pc-vend]');
+    const tarjeta = a && document.querySelector(`[data-pl-con="${CSS.escape(a.dataset.pcVend)}"]`);
+    if (tarjeta) { e.preventDefault(); tarjeta.click(); }
+  });
+  pintar();
+}
+
 (async () => {
   const lista = $('[data-pl-concesionarios]');
   const vendBox = $('[data-pl-vend-box]');
@@ -72,6 +172,7 @@ function tarjetaVendedor(v, c) {
   let datos = [];
   try { datos = await rpc('mkt_planes_publicos'); } catch { datos = []; }
   if (!Array.isArray(datos)) datos = [];
+  iniciarComparador(datos);
 
   if (!datos.length) {
     lista.innerHTML = `

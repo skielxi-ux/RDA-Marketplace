@@ -26,15 +26,15 @@
   <meta name="twitter:image" content="https://skielxi-ux.github.io/RDA-Marketplace/img/og.jpg" />
   <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-  <script type="module" crossorigin src="./assets/planes-de-ahorro-Cu8c8HLw.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/dom-YPwdY0fl.js">
-  <link rel="modulepreload" crossorigin href="./assets/auth-DfEK6Wnx.js">
-  <link rel="modulepreload" crossorigin href="./assets/icons-BCeff-oe.js">
-  <link rel="modulepreload" crossorigin href="./assets/fotos-Dt8CF_PI.js">
+  <script type="module" crossorigin src="./assets/planes-de-ahorro-D0ay8KVW.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/dom-B3NxQXFl.js">
+  <link rel="modulepreload" crossorigin href="./assets/auth-BEVdeCbI.js">
+  <link rel="modulepreload" crossorigin href="./assets/icons-NwLFLFvC.js">
+  <link rel="modulepreload" crossorigin href="./assets/fotos-1DJFoKE_.js">
   <link rel="modulepreload" crossorigin href="./assets/catalog-C6oEt7qm.js">
-  <link rel="modulepreload" crossorigin href="./assets/autosReales-Bb2u75T4.js">
-  <link rel="modulepreload" crossorigin href="./assets/home2-7ksO6VH2.js">
-  <link rel="stylesheet" crossorigin href="./assets/dom-C07IxtVv.css">
+  <link rel="modulepreload" crossorigin href="./assets/autosReales-HhWuGch8.js">
+  <link rel="modulepreload" crossorigin href="./assets/home2-9KT7din4.js">
+  <link rel="stylesheet" crossorigin href="./assets/dom-DBpJ7aOt.css">
 </head>
 <body>
   <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">Saltar al contenido</a>
@@ -129,6 +129,20 @@
         <h2 id="pl-vend-title" class="mb-1 text-[20px] font-bold">2. Elegí con quién hablar</h2>
         <p class="mb-5 text-[15px] text-ink/70" data-pl-vend-sub></p>
         <ul class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" data-pl-vendedores></ul>
+      </section>
+
+      <section class="mt-14 scroll-mt-28" id="comparador" aria-labelledby="pl-comp-title" data-pc-box hidden>
+        <div class="flex flex-col gap-5 overflow-hidden rounded-[24px] bg-brand p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-8">
+          <div>
+            <p class="inline-flex items-center gap-2 text-[13px] font-medium uppercase tracking-[0.08em] text-white/80"><svg xmlns="http://www.w3.org/2000/svg" class="i-scale h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v18"/><path d="m19 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"/><path d="m5 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M7 21h10"/></svg> Nuevo</p>
+            <h2 id="pl-comp-title" class="mt-1 text-[26px] font-bold leading-tight sm:text-[32px]">Comparador de planes</h2>
+            <p class="mt-1 max-w-[560px] text-[15px] text-white/85">Elegí hasta 3 autos y compará cuota, cantidad de cuotas, tipo de plan, gastos y adjudicación, lado a lado.</p>
+          </div>
+          <a href="#pc-elegir" class="btn-outline h-[50px] shrink-0 justify-center border-white bg-white !px-6 text-ink hover:!bg-ink hover:!text-white">Comparar planes <svg xmlns="http://www.w3.org/2000/svg" class="i-arrow-down h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></a>
+        </div>
+        <div id="pc-elegir" class="mt-6 grid scroll-mt-28 gap-4 sm:grid-cols-3" data-pc-selects></div>
+        <div class="mt-6 overflow-x-auto rounded-[20px] border border-line" data-pc-tabla hidden></div>
+        <p class="mt-3 text-[13px] text-ink/60" data-pc-nota></p>
       </section>
 
       <p class="mt-12 max-w-[760px] text-[13px] text-ink/60">Red de Autos solo muestra los vendedores para que los contactes. No participa de la venta de planes ni cobra comisiones: las condiciones, cuotas y adjudicaciones las informa cada concesionario.</p>
