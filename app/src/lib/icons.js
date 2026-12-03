@@ -7,11 +7,11 @@ import {
   Store, FileSpreadsheet, Images, Bot, ArrowRight,
   CircleCheck, Tag, Heart, MapPin, SlidersHorizontal, ArrowUpDown, RotateCcw,
   Car, DoorOpen, Settings2, Palette, Share2,
-  Eye, EyeOff, LogOut, Lock, IdCard, Scale, ArrowDown, Smartphone, LoaderCircle, ArrowLeft, CircleAlert, Bell, Handshake, Mail, Clock, Zap, DollarSign, Users, Send,
+  Eye, EyeOff, LogOut, Lock, IdCard, Scale, ArrowDown, Smartphone, LoaderCircle, ArrowLeft, CircleAlert, Bell, Handshake, PiggyBank, Mail, Clock, Zap, DollarSign, Users, Send,
 } from 'lucide';
 
 const NODES = {
-  bell: Bell, handshake: Handshake, mail: Mail, clock: Clock, zap: Zap, 'dollar-sign': DollarSign, users: Users, telegram: Send,
+  bell: Bell, handshake: Handshake, 'piggy-bank': PiggyBank, mail: Mail, clock: Clock, zap: Zap, 'dollar-sign': DollarSign, users: Users, telegram: Send,
   menu: Menu, phone: Phone, user: User, search: Search, 'chevron-down': ChevronDown,
   'chevron-left': ChevronLeft, 'chevron-right': ChevronRight, 'arrow-up-right': ArrowUpRight,
   'arrow-up': ArrowUp, gauge: Gauge, fuel: Fuel, cog: Cog, calendar: Calendar, bookmark: Bookmark,

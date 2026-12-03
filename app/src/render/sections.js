@@ -14,8 +14,8 @@ const renderHeroIntro = () => `
           <h1 id="hero-title" class="text-[32px] font-bold leading-[1.08] sm:text-[44px] lg:text-[56px]">El mundo automotor nos necesitaba.</h1>
           <p class="mt-3 text-[17px] text-white/90 sm:mt-4 sm:text-[20px]">Comprá y vendé tu auto de forma segura.</p>
           <ul class="mt-5 flex flex-wrap gap-2" aria-label="Para quién es Red de Autos">
-            <li><a href="#vender" class="hero-chip">Particulares</a></li>
-            <li><a href="#agencias" class="hero-chip">Agencias</a></li>
+            <li><a href="./vende-con-nosotros.html#vender" class="hero-chip">Particulares</a></li>
+            <li><a href="./vende-con-nosotros.html#agencias" class="hero-chip">Agencias</a></li>
             <li><a href="./autos.html?vendedor=oficial" class="hero-chip">Concesionarios oficiales</a></li>
           </ul>
         </div>

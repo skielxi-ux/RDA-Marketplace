@@ -5,7 +5,7 @@ export const forDealers = {
   eyebrow: 'Para agencias y concesionarios',
   title: '¿Tenés una agencia o un concesionario? Sumalo a Red de Autos.',
   text: 'Subí tu stock en minutos, mantenelo al día sin complicarte y recibí compradores que ya saben lo que buscan.',
-  cta: { label: 'Sumá tu agencia', href: '#sumate' },
+  cta: { label: 'Sumá tu agencia', href: './vende-con-nosotros.html#agencias' },
   features: [
     { icon: 'file-spreadsheet', title: 'Carga masiva con Excel', text: 'Subí todo tu stock desde una planilla y en 2 minutos queda publicado.' },
     { icon: 'images', title: 'Fichas completas con fotos', text: 'Cada auto sale con sus fotos, datos y precio, listo para recibir consultas.' },
@@ -80,7 +80,7 @@ export const footer = {
   join: {
     title: '¿Listo para vender más?',
     text: 'Publicá tu stock hoy y empezá a recibir consultas por WhatsApp.',
-    cta: { label: 'Sumá tu agencia', href: '#sumate' },
+    cta: { label: 'Sumá tu agencia', href: './vende-con-nosotros.html#agencias' },
   },
   columns: [
     { title: 'Red de Autos', links: [['Quiénes somos', './quienes-somos.html'], ['Cómo funciona', './como-funciona.html'], ['Preguntas frecuentes', './preguntas-frecuentes.html'], ['Seguros', './seguros.html'], ['Partners', './partners.html'], ['Contacto', '#contacto']] },

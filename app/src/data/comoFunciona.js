@@ -48,6 +48,6 @@ export const GUIAS = [
       { icon: 'sparkle', titulo: 'Ferias online', texto: 'Organizamos ferias con fecha y hora para mover stock. Desde Mi cuenta → Feria elegís qué autos entran y les ponés un precio relámpago por el tiempo que quieras. Al terminar, vuelven solos a su precio.' },
     ],
     consejo: { titulo: 'Sin costo', texto: 'Publicar, usar la Red de colegas y el bot de Telegram es gratis para todas las agencias aprobadas.' },
-    cta: { label: 'Sumá tu agencia', href: './#agencias', icon: 'arrow-right' },
+    cta: { label: 'Sumá tu agencia', href: './vende-con-nosotros.html#agencias', icon: 'arrow-right' },
   },
 ];

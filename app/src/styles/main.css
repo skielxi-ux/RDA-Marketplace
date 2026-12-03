@@ -100,6 +100,7 @@
   .drawer-backdrop { @apply invisible opacity-0; transition: opacity .35s ease, visibility .35s; }
   .drawer-backdrop.is-open { @apply visible opacity-100; }
   .menu-link { @apply flex items-center justify-between border-b border-line py-4 text-[17px] font-medium transition-colors duration-300 hover:text-brand; }
+  .nav-link { @apply relative whitespace-nowrap text-[15px] font-medium transition-colors duration-300 hover:text-brand after:absolute after:-bottom-1 after:left-0 after:h-[2px] after:w-0 after:bg-brand after:transition-all after:duration-300 hover:after:w-full; }
 
   /* Hero */
   .hero-slide .hero-bg { transform: scale(1.12); transition: transform 7s ease-out; }

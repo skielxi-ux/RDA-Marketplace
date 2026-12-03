@@ -19,9 +19,15 @@ export const renderSiteHeader = () => `
           </span>
           <span class="hidden sm:inline">Menú</span>
         </button>
-        <a href="tel:${esc(SITE.phone.tel)}" class="hidden items-center gap-2 font-medium transition-colors duration-300 hover:text-brand md:flex">
+        <a href="tel:${esc(SITE.phone.tel)}" class="hidden items-center gap-2 font-medium transition-colors duration-300 hover:text-brand md:flex xl:hidden">
           <i data-icon="phone" class="h-4 w-4"></i> ${esc(SITE.phone.display)}
         </a>
+        <nav aria-label="Secciones" class="hidden items-center gap-6 xl:flex">
+          <a href="./autos.html" class="nav-link">Autos</a>
+          <a href="./agencias.html" class="nav-link">Agencias</a>
+          <a href="./planes-de-ahorro.html" class="nav-link">Planes de ahorro</a>
+          <a href="./vende-con-nosotros.html" class="nav-link">Vender</a>
+        </nav>
       </div>
 
       <a href="./" class="flex shrink-0 items-center" aria-label="Red de Autos, ir al inicio">${logoSvg('h-8 w-auto sm:h-10 lg:h-11')}</a>
@@ -52,7 +58,7 @@ export const renderSiteHeader = () => `
       <a href="./autos.html?condicion=usados" class="menu-link">Autos usados <i data-icon="chevron-right" class="h-4 w-4"></i></a>
       <a href="./autos.html?vendedor=oficial" class="menu-link">Concesionarios oficiales</a>
       <a href="./autos.html?vendedor=multimarca" class="menu-link">Agencias multimarca</a>
-      <a href="./#vender" class="menu-link">Vendé tu auto</a>
+      <a href="./vende-con-nosotros.html" class="menu-link">Vendé con nosotros</a>
       <a href="./favoritos.html" class="menu-link">Mis favoritos</a>
       <a href="./agencias.html" class="menu-link">Agencias</a>
       <a href="./planes-de-ahorro.html" class="menu-link">Planes de ahorro</a>
@@ -63,7 +69,7 @@ export const renderSiteHeader = () => `
     </nav>
     <div class="mt-8 flex items-center gap-2" role="group" aria-label="Nuestras redes">${renderSocial('!h-11 !w-11 border border-line')}</div>
     <div class="mt-auto space-y-3 pt-8">
-      <a href="./#agencias" class="btn-primary h-[55px] w-full">Sumá tu agencia <i data-icon="arrow-right" class="h-4 w-4"></i></a>
+      <a href="./vende-con-nosotros.html#agencias" class="btn-primary h-[55px] w-full">Sumá tu agencia <i data-icon="arrow-right" class="h-4 w-4"></i></a>
       <button type="button" data-auth-open class="btn-outline h-[55px] w-full justify-center"><i data-icon="user" class="h-4 w-4"></i> <span data-auth-label>Ingresar</span></button>
     </div>
   </aside>`;

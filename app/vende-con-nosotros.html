@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!--slot:csp-->
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <!--slot:head-->
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <script type="module" src="/src/vende-con-nosotros.js"></script>
+</head>
+<body>
+  <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">Saltar al contenido</a>
+  <!--slot:site-header-->
+  <main id="contenido">
+    <section class="border-b border-line bg-soft">
+      <div class="container-x py-8 md:py-12">
+        <nav aria-label="Migas de pan" class="text-[14px] text-ink/60">
+          <ol class="flex items-center gap-2"><li><a href="./" class="transition-colors hover:text-brand">Inicio</a></li><li aria-hidden="true">/</li><li aria-current="page" class="text-ink">Vendé con nosotros</li></ol>
+        </nav>
+        <h1 class="mt-3 text-[30px] font-bold leading-[1.1] sm:text-[38px] md:text-[44px]">Vendé con Red de Autos</h1>
+        <p class="mt-3 max-w-[680px] text-[16px] text-ink/70 sm:text-[18px]">Seas particular, agencia o vendedor independiente, acá tenés todo lo que necesitás para empezar.</p>
+        <ul class="mt-6 flex flex-wrap gap-2" aria-label="Ir a una sección">
+          <li><a href="#vender" class="btn-outline h-[42px] bg-white !px-4 text-[14px]">Particulares</a></li>
+          <li><a href="#agencias" class="btn-outline h-[42px] bg-white !px-4 text-[14px]">Agencias y concesionarios</a></li>
+          <li><a href="#independientes" class="btn-outline h-[42px] bg-white !px-4 text-[14px]">Vendedores independientes</a></li>
+          <li><a href="#fotos-estudio" class="btn-outline h-[42px] bg-white !px-4 text-[14px]">Fotos de estudio</a></li>
+        </ul>
+      </div>
+    </section>
+    <!--slot:sell--><!--slot:dealers--><!--slot:independientes--><!--slot:fotoEstudio-->
+  </main>
+  <!--slot:footer-->
+  <!--slot:to-top-->
+</body>
+</html>

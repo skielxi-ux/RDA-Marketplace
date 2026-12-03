@@ -7,7 +7,7 @@ import { logoSvg } from './logo.js';
 import { brandLogoSvg } from './brandLogos.js';
 
 export const renderForDealers = () => `
-  <section id="agencias" aria-labelledby="dealers-title" class="pt-20 md:pt-[110px]">
+  <section id="agencias" aria-labelledby="dealers-title" class="scroll-mt-24 pt-20 md:pt-[110px]">
     <div class="container-x">
       <div class="reveal grid items-center gap-10 rounded-[28px] bg-ink px-5 py-10 text-white sm:px-10 md:px-14 md:py-14 xl:grid-cols-[1.05fr_1fr] xl:gap-14 xl:px-[80px] xl:py-[80px]">
         <div>
@@ -16,7 +16,7 @@ export const renderForDealers = () => `
           </p>
           <h2 id="dealers-title" class="mt-5 max-w-[640px] text-[32px] font-bold leading-[1.08] tracking-tight text-balance sm:text-[42px] xl:text-[52px]">${esc(forDealers.title)}</h2>
           <p class="mt-6 max-w-[560px] text-[16px] leading-[1.7] text-white/80 sm:text-[18px]">${esc(forDealers.text)}</p>
-          <a href="${esc(forDealers.cta.href)}" class="btn-cta group mt-9">
+          <a href="${esc(forDealers.cta.href)}" data-registro-tipo="agencia" class="btn-cta group mt-9">
             <span class="btn-cta-icon">${icon('arrow-right', 'h-4 w-4')}</span>
             ${esc(forDealers.cta.label)}
           </a>
@@ -34,7 +34,7 @@ export const renderForDealers = () => `
   </section>`;
 
 export const renderSellPrivate = () => `
-  <section id="vender" aria-labelledby="sell-title" class="pt-20 md:pt-[110px]">
+  <section id="vender" aria-labelledby="sell-title" class="scroll-mt-24 pt-20 md:pt-[110px]">
     <div class="container-x">
       <div class="reveal grid items-center gap-10 rounded-[28px] border border-line bg-soft px-5 py-10 sm:px-10 md:px-14 md:py-14 xl:grid-cols-[1.05fr_1fr] xl:gap-14 xl:px-[80px] xl:py-[80px]">
         <div>
@@ -75,7 +75,7 @@ export const renderForIndependents = () => {
     ? `<img src="${esc(d.foto)}" srcset="${esc(d.fotoChica)} 480w, ${esc(d.foto)} 900w" sizes="(min-width:1024px) 42vw, 92vw" alt="${esc(d.fotoAlt)}" width="900" height="1322" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover object-[center_30%]" />`
     : `<div class="grid h-full w-full place-items-center bg-[linear-gradient(135deg,#405FF2_0%,#050B20_100%)] text-white/80">${icon('handshake', 'h-16 w-16')}</div>`;
   return `
-  <section id="independientes" aria-labelledby="indep-title" class="pt-20 md:pt-[110px]">
+  <section id="independientes" aria-labelledby="indep-title" class="scroll-mt-24 pt-20 md:pt-[110px]">
     <div class="container-x">
       <div class="reveal grid items-stretch gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12 xl:gap-16">
         <div class="relative min-h-[300px] overflow-hidden rounded-[28px] sm:min-h-[420px]">
@@ -116,7 +116,7 @@ export const waRda = (mensaje) => `https://wa.me/${SITE.whatsapp}?text=${encodeU
 export const renderFotoEstudio = () => {
   const d = fotoEstudio;
   return `
-  <section id="fotos-estudio" aria-labelledby="estudio-title" class="pt-20 md:pt-[110px]">
+  <section id="fotos-estudio" aria-labelledby="estudio-title" class="scroll-mt-24 pt-20 md:pt-[110px]">
     <div class="container-x">
       <div class="reveal grid items-center gap-8 overflow-hidden rounded-[28px] bg-ink p-7 text-white sm:p-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-12 lg:p-14">
         <div>
@@ -250,7 +250,7 @@ export const renderAgenciasDestacadas = () => `
             </li>`).join('')}
             ${agenciasDestacadas.length < 6 ? `
             <li>
-              <a href="#agencias" class="${tarjetaAg} flex-col gap-1 border-dashed text-center">
+              <a href="./vende-con-nosotros.html#agencias" class="${tarjetaAg} flex-col gap-1 border-dashed text-center">
                 <span class="text-[15px] font-bold transition-colors group-hover:text-brand">Tu agencia acá</span>
                 <span class="text-[13px] text-ink/60">Sumate a Red de Autos</span>
               </a>
@@ -316,3 +316,52 @@ export const renderFooter = () => `${renderContacto()}
       </div>
     </div>
   </footer>`;
+
+/** Banner de Planes de ahorro (lleva a la vitrina de concesionarios). */
+export const renderPlanesBanner = () => `
+  <section aria-labelledby="planes-banner-title" class="pt-6 md:pt-8">
+    <div class="container-x">
+      <a href="./planes-de-ahorro.html" class="reveal group flex flex-col gap-6 overflow-hidden rounded-[28px] bg-brand p-7 text-white transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-20px_rgba(64,95,242,0.7)] sm:p-10 md:flex-row md:items-center md:justify-between lg:px-14">
+        <span class="flex items-start gap-5">
+          <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/15">${icon('piggy-bank', 'h-7 w-7')}</span>
+          <span>
+            <span class="block text-[13px] font-bold uppercase tracking-[0.12em] text-white/75">Planes de ahorro 0km</span>
+            <span id="planes-banner-title" class="mt-1 block text-[24px] font-bold leading-tight sm:text-[30px]">Tu 0km en cuotas, con los concesionarios oficiales</span>
+            <span class="mt-2 block max-w-[620px] text-[15px] text-white/85 sm:text-[16px]">Mirá qué planes ofrece cada concesionario de Tucumán y hablá directo con sus asesores por WhatsApp.</span>
+          </span>
+        </span>
+        <span class="btn-outline h-[52px] shrink-0 justify-center border-white bg-white !px-6 text-ink group-hover:!border-ink group-hover:!bg-ink group-hover:!text-white">Ver planes de ahorro ${icon('arrow-right', 'h-4 w-4')}</span>
+      </a>
+    </div>
+  </section>`;
+
+/** Un solo bloque para los que quieren vender: cada opción lleva a su sección en vende-con-nosotros.html. */
+const OPCIONES_VENDER = [
+  { icon: 'user', titulo: 'Soy particular', texto: 'Publicá tu auto gratis. Lo revisamos y los compradores te escriben directo por WhatsApp.', cta: 'Publicar mi auto', href: './vender.html', mas: './vende-con-nosotros.html#vender' },
+  { icon: 'store', titulo: 'Tengo una agencia o concesionario', texto: 'Subí todo tu stock en minutos, mantenelo al día con el bot y recibí consultas de compradores.', cta: 'Sumá tu agencia', href: './vende-con-nosotros.html#agencias', registro: 'agencia', mas: './vende-con-nosotros.html#agencias' },
+  { icon: 'handshake', titulo: 'Quiero ser vendedor independiente', texto: 'Acercá compradores a las agencias y ganá una comisión de entre 1 % y 4 % por cada venta.', cta: 'Quiero sumarme', href: './vende-con-nosotros.html#independientes', registro: 'vendedor', mas: './vende-con-nosotros.html#independientes' },
+];
+export const renderQueresVender = () => `
+  <section id="queres-vender" aria-labelledby="vender-title" class="pt-20 md:pt-[110px]">
+    <div class="container-x">
+      <div class="reveal mb-8 flex flex-wrap items-end justify-between gap-4 md:mb-10">
+        <div>
+          <h2 id="vender-title" class="section-title">¿Querés vender?</h2>
+          <p class="mt-2 text-[16px] text-ink/70">Elegí tu caso y te mostramos cómo funciona.</p>
+        </div>
+        <a href="./vende-con-nosotros.html" class="link-view shrink-0">Ver todo ${icon('arrow-up-right', 'h-4 w-4')}</a>
+      </div>
+      <ul class="reveal grid gap-5 md:grid-cols-3">
+        ${OPCIONES_VENDER.map((o) => `
+        <li class="flex flex-col rounded-[24px] border border-line bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-[0_18px_40px_-18px_rgba(64,95,242,0.45)] sm:p-8">
+          <span class="grid h-12 w-12 place-items-center rounded-2xl bg-brand/10 text-brand">${icon(o.icon, 'h-6 w-6')}</span>
+          <h3 class="mt-5 text-[20px] font-bold leading-snug">${esc(o.titulo)}</h3>
+          <p class="mt-2 flex-1 text-[15px] leading-[1.65] text-ink/70">${esc(o.texto)}</p>
+          <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <a href="${esc(o.href)}"${o.registro ? ` data-registro-tipo="${esc(o.registro)}"` : ''} class="btn-primary h-[48px] !px-5">${esc(o.cta)} ${icon('arrow-right', 'h-4 w-4')}</a>
+            <a href="${esc(o.mas)}" class="btn-arrow group text-[15px]">Cómo funciona ${icon('chevron-right', 'h-4 w-4')}</a>
+          </div>
+        </li>`).join('')}
+      </ul>
+    </div>
+  </section>`;
