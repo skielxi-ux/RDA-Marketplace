@@ -120,6 +120,13 @@ const PAGES = {
     }),
     marcas: renderMarcas(),
   }),
+  'plan-concesionario.html': () => ({
+    head: renderHeadTags({
+      title: 'Plan de ahorro del concesionario | Red de Autos',
+      description: 'Vendedores de planes de ahorro de los concesionarios de Tucumán, con los autos que ofrecen por plan y contacto directo por WhatsApp o teléfono.',
+      path: 'plan-concesionario.html',
+    }),
+  }),
   'planes-de-ahorro.html': () => ({
     head: renderHeadTags({
       title: 'Planes de ahorro en Tucumán: vendedores de concesionarios | Red de Autos',

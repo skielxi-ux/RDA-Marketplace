@@ -20,7 +20,7 @@
           <ol class="flex items-center gap-2"><li><a href="./" class="transition-colors hover:text-brand">Inicio</a></li><li aria-hidden="true">/</li><li aria-current="page" class="text-ink">Planes de ahorro</li></ol>
         </nav>
         <h1 class="mt-3 text-[30px] font-bold leading-[1.1] sm:text-[38px] md:text-[44px]">Planes de ahorro en Tucumán</h1>
-        <p class="mt-2 max-w-[700px] text-[16px] text-ink/70">Elegí el concesionario, mirá qué planes ofrece cada vendedor y hablá directo con el que prefieras, por WhatsApp o por teléfono.</p>
+        <p class="mt-2 max-w-[700px] text-[16px] text-ink/70">Elegí el concesionario, mirá qué autos ofrece por plan y hablá directo con sus vendedores, por WhatsApp o por teléfono.</p>
       </div>
     </section>
     <div class="container-x py-10 md:py-14">
@@ -33,16 +33,11 @@
         <div class="flex flex-wrap gap-2" role="group" aria-label="Marca" data-pl-marcas></div>
       </form>
 
-      <h2 class="mb-4 text-[20px] font-bold" data-pl-paso1 hidden>1. Elegí el concesionario</h2>
+      <h2 class="mb-4 text-[20px] font-bold" data-pl-paso1 hidden>Elegí el concesionario</h2>
       <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" data-pl-concesionarios>
         <li class="col-span-full flex items-center gap-2 text-ink/60"><i data-icon="loader-circle" class="h-4 w-4 animate-spin"></i> Cargando planes de ahorro…</li>
       </ul>
 
-      <section class="mt-12 scroll-mt-28" id="vendedores" aria-labelledby="pl-vend-title" data-pl-vend-box hidden>
-        <h2 id="pl-vend-title" class="mb-1 text-[20px] font-bold">2. Elegí con quién hablar</h2>
-        <p class="mb-5 text-[15px] text-ink/70" data-pl-vend-sub></p>
-        <ul class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" data-pl-vendedores></ul>
-      </section>
 
       <section class="mt-14 scroll-mt-28" id="comparador" aria-labelledby="pl-comp-title" data-pc-box hidden>
         <div class="flex flex-col gap-5 overflow-hidden rounded-[24px] bg-brand p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-8">

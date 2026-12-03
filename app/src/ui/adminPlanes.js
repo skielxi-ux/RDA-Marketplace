@@ -67,7 +67,9 @@ export async function renderPlanes(box, api, ui) {
             <p class="text-[14px] text-ink/70">${esc(c.marca)}${c.ciudad ? ` · ${esc(c.ciudad)}` : ''}${c.direccion ? ` · ${esc(c.direccion)}` : ''}</p>
           </div>
           <div class="flex flex-wrap gap-2">
+            <a href="./plan-${esc(c.slug)}.html" target="_blank" rel="noopener" class="btn-outline h-[40px] !px-3.5 text-[14px]">${icon('arrow-up-right', 'h-4 w-4')} Ver página</a>
             <button type="button" class="btn-primary h-[40px] !px-3.5 text-[14px]" data-pl-nuevo-vend="${esc(c.id)}">${icon('plus', 'h-4 w-4')} Vendedor</button>
+            <button type="button" class="btn-primary h-[40px] !px-3.5 text-[14px]" data-pa-nuevo-auto="${esc(c.id)}">${icon('plus', 'h-4 w-4')} Auto con plan</button>
             <button type="button" class="btn-outline h-[40px] !px-3.5 text-[14px]" data-pl-editar-con="${esc(c.id)}">Editar</button>
             <button type="button" class="btn-outline h-[40px] !px-3.5 text-[14px] hover:!border-[#D92D20] hover:!bg-[#D92D20]" data-pl-borrar-con="${esc(c.id)}" aria-label="Borrar ${esc(c.nombre)}">${icon('x', 'h-4 w-4')}</button>
           </div>
@@ -88,6 +90,15 @@ export async function renderPlanes(box, api, ui) {
               <button type="button" class="btn-outline h-[38px] !px-3 text-[13px] hover:!border-[#D92D20] hover:!bg-[#D92D20]" data-pl-borrar-vend="${esc(v.id)}" aria-label="Borrar ${esc(v.nombre)}">${icon('x', 'h-4 w-4')}</button>
             </div>
           </li>`).join('') : '<li class="rounded-xl bg-soft px-4 py-3 text-[14px] text-ink/60">Sin vendedores todavía. En la página se muestra como “Próximamente”.</li>'}
+        </ul>
+        <p class="mt-4 text-[13px] font-bold uppercase tracking-wide text-ink/50">Autos con plan (${c.autos?.length ?? 0})</p>
+        <ul class="mt-2 grid gap-2">
+          ${(c.autos ?? []).length ? c.autos.map((a) => `
+          <li class="flex flex-wrap items-center gap-3 rounded-xl border border-line px-3 py-2 text-[14px] ${a.activo ? '' : 'opacity-50'}">
+            <span class="min-w-0 flex-1"><b>${esc(a.modelo)}</b>${a.version ? ` ${esc(a.version)}` : ''}${a.tipo ? ` · Plan ${esc(a.tipo)}` : ''}${a.cuotas ? ` · ${esc(a.cuotas)} cuotas` : ''}${a.cuota_desde ? ` · desde $ ${esc(Math.round(a.cuota_desde).toLocaleString('es-AR'))}` : ''}</span>
+            <button type="button" class="btn-outline h-[34px] !px-3 text-[13px]" data-pa-editar-auto="${esc(a.id)}">Editar</button>
+            <button type="button" class="btn-outline h-[34px] !px-2.5 text-[13px] hover:!border-[#D92D20] hover:!bg-[#D92D20]" data-pa-borrar-auto="${esc(a.id)}" aria-label="Borrar ${esc(a.modelo)}">${icon('x', 'h-4 w-4')}</button>
+          </li>`).join('') : '<li class="rounded-xl bg-soft px-4 py-3 text-[14px] text-ink/60">Sin autos cargados. Sumá los modelos que ofrece por plan.</li>'}
         </ul>
       </section>`).join('') : '<p class="rounded-2xl border border-dashed border-line px-6 py-12 text-center text-ink/60">Todavía no cargaste concesionarios. Empezá con "Nuevo concesionario" y después sumale sus vendedores.</p>'}
     </div>`;
@@ -245,6 +256,51 @@ export async function renderPlanes(box, api, ui) {
   $$('[data-pp-borrar]', box).forEach((b) => b.addEventListener('click', () => {
     const x = planes.find((y) => y.id === b.dataset.ppBorrar);
     borrar('borrar_plan', x.id, `${x.marca} ${x.modelo}`, 'El plan deja de aparecer en el comparador. Si solo querés ocultarlo, editalo y destildá "Visible".');
+  }));
+
+  // ---- Autos con plan de cada concesionario (se ven en su página) ----
+  const autosTodos = concesionarios.flatMap((c) => (c.autos ?? []).map((a) => ({ ...a, con: c })));
+  const abrirAuto = (a = {}, con) => {
+    formBox.innerHTML = `
+      <form class="rounded-2xl border border-line bg-soft p-5 sm:p-6" novalidate>
+        <h3 class="text-[18px] font-bold">${a.id ? `Editar ${esc(a.modelo)}` : `Nuevo auto con plan · ${esc(con.nombre)}`}</h3>
+        <div class="mt-4 grid gap-4 sm:grid-cols-3">
+          ${campo('Modelo', `<input class="auth-input" name="modelo" maxlength="60" value="${esc(a.modelo ?? '')}" placeholder="Ej.: Kwid" />`)}
+          ${campo('Versión (opcional)', `<input class="auth-input" name="version" maxlength="80" value="${esc(a.version ?? '')}" />`)}
+          ${campo('Tipo de plan (opcional)', `<input class="auth-input" name="tipo" maxlength="20" value="${esc(a.tipo ?? '')}" placeholder="100%, 70/30…" />`)}
+          ${campo('Cantidad de cuotas (opcional)', `<input class="auth-input" name="cuotas" type="number" min="6" max="180" value="${esc(a.cuotas ?? '')}" />`)}
+          ${campo('Cuota desde ($, opcional)', `<input class="auth-input" name="cuota_desde" inputmode="numeric" value="${esc(a.cuota_desde ? Math.round(a.cuota_desde) : '')}" placeholder="Sin puntos" />`)}
+          ${campo('Orden (opcional)', `<input class="auth-input" name="orden" type="number" value="${esc(a.orden ?? 0)}" />`)}
+          ${campo('Detalle (opcional)', `<input class="auth-input" name="detalle" maxlength="200" value="${esc(a.detalle ?? '')}" placeholder="Ej.: Adjudicación pactada en cuota 4" />`, 'sm:col-span-3')}
+          <label class="flex items-center gap-2 text-[15px] sm:col-span-3"><input type="checkbox" name="activo" class="h-4 w-4" ${a.activo === false ? '' : 'checked'} /> Visible en la página</label>
+        </div>
+        <p class="mt-4 hidden rounded-xl bg-[#FDECEC] px-4 py-3 text-[14px] text-[#B42318]" data-pa-error></p>
+        <div class="mt-5 flex flex-wrap gap-2">
+          <button type="submit" class="btn-primary h-[46px] !px-6">${icon('check', 'h-4 w-4')} Guardar</button>
+          <button type="button" class="btn-outline h-[46px] !px-5" data-pa-cancelar>Cancelar</button>
+        </div>
+      </form>`;
+    formBox.hidden = false;
+    formBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const f = $('form', formBox);
+    $('[data-pa-cancelar]', f).addEventListener('click', () => { formBox.hidden = true; formBox.innerHTML = ''; });
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = $('[type=submit]', f); btn.disabled = true;
+      const v = (k) => f.elements[k].value;
+      try {
+        await api('guardar_auto', { auto: { id: a.id, concesionario_id: con.id, modelo: v('modelo'), version: v('version'), tipo: v('tipo'),
+          cuotas: v('cuotas'), cuota_desde: v('cuota_desde'), orden: v('orden'), detalle: v('detalle'), activo: f.elements.activo.checked } });
+        ui.toast('Auto guardado');
+        await recargar();
+      } catch (ex) { const eb = $('[data-pa-error]', f); eb.textContent = ex.message; eb.classList.remove('hidden'); btn.disabled = false; }
+    });
+  };
+  $$('[data-pa-nuevo-auto]', box).forEach((b) => b.addEventListener('click', () => abrirAuto({}, concesionarios.find((c) => c.id === b.dataset.paNuevoAuto))));
+  $$('[data-pa-editar-auto]', box).forEach((b) => b.addEventListener('click', () => { const a = autosTodos.find((x) => x.id === b.dataset.paEditarAuto); abrirAuto(a, a.con); }));
+  $$('[data-pa-borrar-auto]', box).forEach((b) => b.addEventListener('click', () => {
+    const a = autosTodos.find((x) => x.id === b.dataset.paBorrarAuto);
+    borrar('borrar_auto', a.id, a.modelo, `Deja de aparecer en la página de ${a.con.nombre}. Si solo querés ocultarlo, editalo y destildá "Visible".`);
   }));
 
   $('[data-pl-nuevo-con]', box).addEventListener('click', () => abrirConcesionario());

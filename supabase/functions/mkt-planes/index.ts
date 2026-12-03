@@ -2,6 +2,7 @@
 // Solo la sesión del administrador. Acciones: listar (con clics a WhatsApp y llamadas) · url_imagen (logo o foto)
 // guardar_concesionario · borrar_concesionario · guardar_vendedor · borrar_vendedor
 // Comparador: guardar_plan · borrar_plan (planes por marca, cargados desde las listas oficiales)
+// Página de cada concesionario: guardar_auto · borrar_auto (autos con plan); slug y ubicación se arman solos al guardar
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const env = (k: string, d = "") => Deno.env.get(k) ?? d;
@@ -34,6 +35,25 @@ function diezDigitos(v: unknown) {
   return d.length === 10 ? d : "";
 }
 
+/** Dirección web del concesionario (plan-<slug>.html): minúsculas, sin acentos, con guiones. */
+const slugDe = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 36) || "concesionario";
+
+/** Busca la dirección en OpenStreetMap; solo acepta resultados con número de calle. */
+async function ubicar(direccion: string, ciudad: string): Promise<[number, number] | null> {
+  if (!/\d/.test(direccion)) return null;
+  try {
+    const q = new URLSearchParams({ q: `${direccion.replace(/\(.*?\)/g, "")}, ${ciudad || "San Miguel de Tucumán"}, Tucumán`, format: "jsonv2", limit: "1", countrycodes: "ar" });
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?${q}`, {
+      headers: { "User-Agent": "RedDeAutos-Marketplace/1.0 (https://skielxi-ux.github.io/RDA-Marketplace/)", "Accept-Language": "es" },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!r.ok) return null;
+    const [x] = await r.json();
+    const lat = Number(x?.lat), lng = Number(x?.lon);
+    return x && Number(x.place_rank) >= 28 && lat > -56 && lat < -21 && lng > -74 && lng < -53 ? [lat, lng] : null;
+  } catch (e) { console.error("ubicar", e); return null; }
+}
+
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin");
   const H = cors(origin);
@@ -53,11 +73,12 @@ Deno.serve(async (req) => {
     if (!email || !u?.user || u.user.email !== email) return err("Sesión vencida. Volvé a ingresar.", 401);
 
     if (b.accion === "listar") {
-      const [{ data: cs, error: e1 }, { data: vs, error: e2 }, { data: clics }, { data: planes }] = await Promise.all([
+      const [{ data: cs, error: e1 }, { data: vs, error: e2 }, { data: clics }, { data: planes }, { data: autos }] = await Promise.all([
         db.from("mkt_plan_concesionarios").select("*").order("marca").order("nombre"),
         db.from("mkt_plan_vendedores").select("*").order("nombre"),
         db.from("mkt_plan_clics").select("vendedor_id, tipo, dia"),
         db.from("mkt_plan_planes").select("*").order("marca").order("modelo").order("cuotas"),
+        db.from("mkt_plan_autos").select("*").order("orden").order("modelo"),
       ]);
       if (e1 || e2) throw e1 || e2;
       const desde = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
@@ -70,7 +91,7 @@ Deno.serve(async (req) => {
       return json({
         planes: planes ?? [],
         concesionarios: (cs ?? []).map((x: A) => ({
-          ...x, vendedores: (vs ?? []).filter((v: A) => v.concesionario_id === x.id).map((v: A) => ({ ...v, clics: c.get(v.id) ?? { whatsapp: 0, llamada: 0, total: 0 } })),
+          ...x, autos: (autos ?? []).filter((a: A) => a.concesionario_id === x.id), vendedores: (vs ?? []).filter((v: A) => v.concesionario_id === x.id).map((v: A) => ({ ...v, clics: c.get(v.id) ?? { whatsapp: 0, llamada: 0, total: 0 } })),
         })),
       });
     }
@@ -91,6 +112,22 @@ Deno.serve(async (req) => {
       };
       if (fila.nombre.length < 2) return err("Escribí el nombre del concesionario.");
       if (fila.marca.length < 2) return err("Elegí la marca.");
+      const id = typeof p.id === "string" && p.id ? p.id : null;
+      const { data: prev } = id ? await db.from("mkt_plan_concesionarios").select("direccion, ciudad, lat").eq("id", id).maybeSingle() : { data: null };
+      if (!id) { // dirección web nueva y única
+        const base = slugDe(fila.nombre);
+        const { data: usados } = await db.from("mkt_plan_concesionarios").select("slug").like("slug", `${base}%`);
+        const set = new Set((usados ?? []).map((u: A) => u.slug));
+        let slug = base, n = 2;
+        while (set.has(slug)) slug = `${base}-${n++}`;
+        fila.slug = slug;
+      }
+      // Ubicación en el mapa: se busca si cambió la dirección o la ciudad (o si todavía no estaba)
+      if (!fila.direccion) { fila.lat = null; fila.lng = null; }
+      else if (!prev || prev.direccion !== fila.direccion || prev.ciudad !== fila.ciudad || prev.lat == null) {
+        const punto = await ubicar(String(fila.direccion), String(fila.ciudad ?? ""));
+        fila.lat = punto?.[0] ?? null; fila.lng = punto?.[1] ?? null;
+      }
       return json(await guardar("mkt_plan_concesionarios", "logo", p, fila));
     }
 
@@ -137,6 +174,37 @@ Deno.serve(async (req) => {
       if (error) throw error;
       if (!data) return err("No encontré ese plan.", 404);
       return json({ ok: true, id: data.id });
+    }
+
+    if (b.accion === "guardar_auto") {
+      const p = (b.auto ?? {}) as A;
+      const n = Number(String(p.cuota_desde ?? "").replace(/[^\d]/g, ""));
+      const fila: A = {
+        modelo: txt(p.modelo, 60), version: txt(p.version, 80) || null, tipo: txt(p.tipo, 20) || null,
+        cuotas: p.cuotas ? Number(p.cuotas) : null, cuota_desde: n > 0 ? n : null, detalle: txt(p.detalle, 200) || null,
+        orden: Number.isInteger(Number(p.orden)) ? Number(p.orden) : 0, activo: p.activo !== false, updated_at: new Date().toISOString(),
+      };
+      if (!fila.modelo) return err("Escribí el modelo.");
+      if (fila.cuotas !== null && (!Number.isInteger(fila.cuotas) || fila.cuotas < 6 || fila.cuotas > 180)) return err("Revisá la cantidad de cuotas.");
+      const id = typeof p.id === "string" && p.id ? p.id : null;
+      if (!id) {
+        const { data: con } = await db.from("mkt_plan_concesionarios").select("id").eq("id", String(p.concesionario_id ?? "")).maybeSingle();
+        if (!con) return err("Elegí el concesionario.");
+        fila.concesionario_id = con.id;
+      }
+      const { data, error } = id
+        ? await db.from("mkt_plan_autos").update(fila).eq("id", id).select("id").maybeSingle()
+        : await db.from("mkt_plan_autos").insert(fila).select("id").single();
+      if (error) throw error;
+      if (!data) return err("No encontré ese auto.", 404);
+      return json({ ok: true, id: data.id });
+    }
+
+    if (b.accion === "borrar_auto") {
+      const { error, count } = await db.from("mkt_plan_autos").delete({ count: "exact" }).eq("id", String(b.id ?? ""));
+      if (error) throw error;
+      if (!count) return err("No encontré ese auto.", 404);
+      return json({ ok: true });
     }
 
     if (b.accion === "borrar_plan") {

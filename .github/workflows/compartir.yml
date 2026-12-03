@@ -1,4 +1,5 @@
-# Genera las páginas para compartir autos (c/<id>.html) con foto, título y precio para WhatsApp.
+# Genera las páginas para compartir autos (c/<id>.html) con foto, título y precio para WhatsApp,
+# y las páginas fijas de cada concesionario de planes de ahorro (plan-<slug>.html) para Google.
 name: Vistas previas para compartir
 on:
   schedule:
@@ -21,13 +22,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-save --no-package-lock sharp@0.34
+      - run: npm install --no-save --no-package-lock sharp@0.34 lucide@1
       - run: node build/compartir.mjs
       - name: Guardar cambios
         run: |
           git config user.name "Red de Autos"
           git config user.email "actions@users.noreply.github.com"
-          git add c sitemap-autos.xml
+          git add c sitemap-autos.xml plan-*.html
           if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
           git commit -m "Vistas previas para compartir"
           git pull --rebase origin main

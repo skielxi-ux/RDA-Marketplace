@@ -6,6 +6,7 @@ import { mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync, existsSync
 import sharp from 'sharp';
 import { SITE } from '../app/src/data/site.js';
 import { formatPrice, formatKm } from '../app/src/lib/html.js';
+import { renderPlanConcesionario, seoPlanConcesionario } from '../app/src/render/planConcesionario.js';
 
 const DIR = 'c';
 const IMG = `${DIR}/img`;
@@ -82,6 +83,53 @@ for (const f of readdirSync(DIR)) {
 for (const f of readdirSync(IMG)) if (!nuevo[f.replace(/\.jpg$/, '')]) rmSync(`${IMG}/${f}`);
 writeFileSync(INDICE, `${JSON.stringify(nuevo, null, 1)}\n`);
 
+// Páginas fijas de cada concesionario de planes de ahorro (plan-<slug>.html), para que Google las encuentre.
+// Se arman sobre la plantilla plan-concesionario.html (con encabezado y pie del sitio); en el navegador se refrescan.
+const rpc = async (fn, body = {}) => {
+  const r = await fetch(`${SITE.supabase.url}/rest/v1/rpc/${fn}`, {
+    method: 'POST', headers: { apikey: SITE.supabase.publishableKey, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  });
+  if (!r.ok) throw new Error(`${fn}: Supabase respondió ${r.status}`);
+  return r.json();
+};
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const plantilla = readFileSync('plan-concesionario.html', 'utf8');
+const conPlanes = (await rpc('mkt_planes_publicos')).filter((c) => SLUG.test(c.slug ?? ''));
+const paginasPlan = [];
+for (const { slug } of conPlanes) {
+  const c = await rpc('mkt_plan_concesionario', { p_slug: slug });
+  if (!c) continue;
+  const { title, description } = seoPlanConcesionario(c);
+  const url = `${SITE.url}plan-${slug}.html`;
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'AutoDealer', name: c.nombre, url, brand: c.marca,
+    ...(c.direccion ? { address: { '@type': 'PostalAddress', streetAddress: c.direccion, addressLocality: c.ciudad ?? undefined, addressRegion: 'Tucumán', addressCountry: 'AR' } } : {}),
+    ...(c.lat != null ? { geo: { '@type': 'GeoCoordinates', latitude: c.lat, longitude: c.lng } } : {}),
+  };
+  const meta = (re, valor) => (h) => h.replace(re, (_, a, b) => `${a}${esc(valor)}${b}`);
+  let html = [
+    meta(/(<title>)[\s\S]*?(<\/title>)/, title),
+    meta(/(<meta name="description" content=")[^"]*(")/, description),
+    meta(/(<meta property="og:title" content=")[^"]*(")/, title),
+    meta(/(<meta property="og:description" content=")[^"]*(")/, description),
+    meta(/(<meta name="twitter:title" content=")[^"]*(")/, title),
+    meta(/(<meta name="twitter:description" content=")[^"]*(")/, description),
+    meta(/(<link rel="canonical" href=")[^"]*(")/, url),
+    meta(/(<meta property="og:url" content=")[^"]*(")/, url),
+  ].reduce((h, f) => f(h), plantilla);
+  const ldJson = JSON.stringify(ld).replace(/</g, '\\u003c');
+  html = html.replace(/<main id="contenido" data-pc-main>[\s\S]*?<\/main>/,
+    () => `<main id="contenido" data-pc-main data-pc-slug="${slug}">${renderPlanConcesionario(c)}</main>`)
+    .replace('</head>', () => `<script type="application/ld+json">${ldJson}</script>\n</head>`);
+  const archivo = `plan-${slug}.html`;
+  if (!existsSync(archivo) || readFileSync(archivo, 'utf8') !== html) writeFileSync(archivo, html);
+  paginasPlan.push(slug);
+}
+for (const f of readdirSync('.')) {
+  const m = /^plan-([a-z0-9-]+)\.html$/.exec(f);
+  if (m && m[1] !== 'concesionario' && !paginasPlan.includes(m[1])) rmSync(f);
+}
+
 // Mapa del sitio de autos y agencias reales (lo lee Google cuando SITE.indexable está prendido)
 const ra = await fetch(`${SITE.supabase.url}/rest/v1/rpc/mkt_agencias_publicas`, {
   method: 'POST', headers: { apikey: SITE.supabase.publishableKey, 'Content-Type': 'application/json' }, body: '{}',
@@ -91,10 +139,11 @@ const dia = (d) => String(d ?? '').slice(0, 10);
 const urls = [
   ...autos.filter((a) => nuevo[a.id]).map((a) => `  <url><loc>${esc(`${SITE.url}auto.html?id=${a.id}`)}</loc><lastmod>${dia(a.publicado_at)}</lastmod></url>`),
   ...agencias.map((a) => `  <url><loc>${esc(`${SITE.url}agencia.html?id=${a.id}`)}</loc></url>`),
+  ...paginasPlan.map((s) => `  <url><loc>${esc(`${SITE.url}plan-${s}.html`)}</loc></url>`),
 ];
 writeFileSync('sitemap-autos.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.join('\n')}
 </urlset>
 `);
-console.log(`Páginas para compartir: ${Object.keys(nuevo).length}`);
+console.log(`Páginas para compartir: ${Object.keys(nuevo).length} · páginas de planes: ${paginasPlan.length}`);
